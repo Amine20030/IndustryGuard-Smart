@@ -1,0 +1,21 @@
+server:
+  port: ${SENSOR_SERVICE_PORT:8081}
+
+spring:
+  application:
+    name: sensor-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres:5432/sensor_db}
+    username: ${POSTGRES_USER:industryguard}
+    password: ${POSTGRES_PASSWORD:changeme_local_dev_only}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+

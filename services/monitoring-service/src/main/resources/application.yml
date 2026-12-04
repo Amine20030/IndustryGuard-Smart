@@ -1,0 +1,50 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: monitoring-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres:5432/monitoring_db}
+    username: ${SPRING_DATASOURCE_USERNAME:ig_user}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+ai:
+  service:
+    url: ${AI_SERVICE_URL:http://ai-inference-service:8000}
+    timeout-ms: ${AI_TIMEOUT_MS:2000}
+  alert-threshold: ${ALERT_THRESHOLD:0.5}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      aiInference:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 15s
+        permittedNumberOfCallsInHalfOpenState: 2
+        registerHealthIndicator: true
+  retry:
+    instances:
+      aiInference:
+        maxAttempts: 2
+        waitDuration: 200ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,circuitbreakers
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+

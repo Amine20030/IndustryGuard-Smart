@@ -1,0 +1,48 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+      routes:
+        - id: sensor-service
+          uri: ${SENSOR_SERVICE_URL:http://sensor-service:8081}
+          predicates:
+            - Path=/api/sensors/**
+        - id: monitoring-service
+          uri: ${MONITORING_SERVICE_URL:http://monitoring-service:8082}
+          predicates:
+            - Path=/api/monitoring/**
+        - id: ai-inference-service
+          uri: ${AI_SERVICE_URL:http://ai-inference-service:8000}
+          predicates:
+            - Path=/api/ai/**
+          filters:
+            - StripPrefix=2
+
+security:
+  jwt:
+    # Obligatoire via .env (>= 32 octets pour HS256, aucun secret en dur)
+    secret: ${JWT_SECRET}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+    demo-user: ${DEMO_USER:operator}
+    demo-password: ${DEMO_PASSWORD}
+    admin-user: ${ADMIN_USER:admin}
+    admin-password: ${ADMIN_PASSWORD}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
