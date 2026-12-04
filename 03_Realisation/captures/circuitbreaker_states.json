@@ -1,0 +1,50 @@
+{
+  "before_outage": {
+    "circuitBreakers": {
+      "aiInference": {
+        "failureRate": "0.0%",
+        "slowCallRate": "0.0%",
+        "failureRateThreshold": "50.0%",
+        "slowCallRateThreshold": "100.0%",
+        "bufferedCalls": 5,
+        "failedCalls": 0,
+        "slowCalls": 0,
+        "slowFailedCalls": 0,
+        "notPermittedCalls": 0,
+        "state": "CLOSED"
+      }
+    }
+  },
+  "during_outage_open": {
+    "circuitBreakers": {
+      "aiInference": {
+        "failureRate": "60.0%",
+        "slowCallRate": "0.0%",
+        "failureRateThreshold": "50.0%",
+        "slowCallRateThreshold": "100.0%",
+        "bufferedCalls": 5,
+        "failedCalls": 3,
+        "slowCalls": 0,
+        "slowFailedCalls": 0,
+        "notPermittedCalls": 5,
+        "state": "OPEN"
+      }
+    }
+  },
+  "after_recovery_closed": {
+    "circuitBreakers": {
+      "aiInference": {
+        "failureRate": "-1.0%",
+        "slowCallRate": "-1.0%",
+        "failureRateThreshold": "50.0%",
+        "slowCallRateThreshold": "100.0%",
+        "bufferedCalls": 1,
+        "failedCalls": 0,
+        "slowCalls": 0,
+        "slowFailedCalls": 0,
+        "notPermittedCalls": 0,
+        "state": "CLOSED"
+      }
+    }
+  }
+}
