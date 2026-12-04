@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Definitions_IndustryGuard" targetNamespace="http://industryguard.emsi.ma/bpmn">
+  <bpmn:process id="Process_Monitoring" name="Surveillance Industrielle IndustryGuard Smart" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1" name="Fenêtre capteur reçue (500 pts)"/>
+    <bpmn:task id="Task_Auth" name="Authentifier requête (JWT Gateway)"/>
+    <bpmn:task id="Task_Ingest" name="Stocker fenêtre (sensor-service / sensor_db)"/>
+    <bpmn:task id="Task_Infer" name="Appeler inférence IA (FastAPI /predict via Resilience4j)"/>
+    <bpmn:exclusiveGateway id="Gateway_AI_OK" name="Service IA disponible ?"/>
+    <bpmn:task id="Task_Fallback" name="Enregistrer état DEGRADED_AI_UNAVAILABLE"/>
+    <bpmn:exclusiveGateway id="Gateway_Score" name="Score >= seuil (0.50) ?"/>
+    <bpmn:task id="Task_Alert" name="Créer Alerte (monitoring_db) et notifier tableau de bord"/>
+    <bpmn:task id="Task_Ack" name="Acquitter Alerte (Opérateur)"/>
+    <bpmn:endEvent id="EndEvent_Normal" name="Statut nominal enregistré"/>
+    <bpmn:endEvent id="EndEvent_Alert" name="Alerte traitée et clôturée"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="StartEvent_1" targetRef="Task_Auth"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="Task_Auth" targetRef="Task_Ingest"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="Task_Ingest" targetRef="Task_Infer"/>
+    <bpmn:sequenceFlow id="f4" sourceRef="Task_Infer" targetRef="Gateway_AI_OK"/>
+    <bpmn:sequenceFlow id="f5" name="Non" sourceRef="Gateway_AI_OK" targetRef="Task_Fallback"/>
+    <bpmn:sequenceFlow id="f6" name="Oui" sourceRef="Gateway_AI_OK" targetRef="Gateway_Score"/>
+    <bpmn:sequenceFlow id="f7" name="Non" sourceRef="Gateway_Score" targetRef="EndEvent_Normal"/>
+    <bpmn:sequenceFlow id="f8" name="Oui" sourceRef="Gateway_Score" targetRef="Task_Alert"/>
+    <bpmn:sequenceFlow id="f9" sourceRef="Task_Alert" targetRef="Task_Ack"/>
+    <bpmn:sequenceFlow id="f10" sourceRef="Task_Ack" targetRef="EndEvent_Alert"/>
+  </bpmn:process>
+</bpmn:definitions>
+

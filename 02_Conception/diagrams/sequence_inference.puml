@@ -1,0 +1,27 @@
+@startuml
+actor "Client / Dashboard" as C
+participant "api-gateway\n(:8080)" as GW
+participant "sensor-service\n(:8081)" as SS
+participant "monitoring-service\n(:8082)" as MS
+participant "ai-inference-service\n(:8000)" as AI
+
+C -> GW : POST /api/sensors/windows (JWT + 500 floats)
+GW -> GW : Valider JWT HS256
+GW -> SS : POST /api/sensors/windows
+SS -> SS : Persister dans sensor_db
+SS --> GW : 201 Created {windowId}
+GW --> C : 201 Created {windowId}
+
+C -> GW : POST /api/monitoring/analyze {machineId, windowId, values}
+GW -> MS : POST /api/monitoring/analyze
+MS -> AI : POST /predict {window: [...500...]}
+AI -> AI : Extraire features v3 + LogReg[v3] (ou CNN1D)
+AI --> MS : 200 OK {predicted_class, score, latency_ms, model_name}
+MS -> MS : Enregistrer InferenceRecord dans monitoring_db
+alt score >= threshold (0.50)
+  MS -> MS : Créer Alert (severity=HIGH) dans monitoring_db
+end
+MS --> GW : 200 OK {status, predictedClass, score, alertId}
+GW --> C : 200 OK {résultat + alerte}
+@enduml
+

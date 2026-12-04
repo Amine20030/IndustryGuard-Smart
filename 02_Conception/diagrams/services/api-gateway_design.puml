@@ -1,0 +1,42 @@
+@startuml api-gateway_design
+title api-gateway — Architecture interne, Sécurité JWT/BCrypt & RBAC (Code réel)
+
+package "com.industryguard.gateway" {
+  class ApiGatewayApplication {
+    +main(String[] args)
+  }
+  package "security" {
+    class AuthController {
+      -jwtUtil: JwtUtil
+      -encoder: BCryptPasswordEncoder
+      -users: Map<String, UserRecord>
+      +login(LoginRequest): Mono<ResponseEntity>
+    }
+    class JwtAuthFilter <<GlobalFilter, Ordered>> {
+      -jwtUtil: JwtUtil
+      +filter(ServerWebExchange, GatewayFilterChain): Mono<Void>
+      +getOrder(): int = -100
+    }
+    class JwtUtil {
+      -secretBytes: byte[] (>= 32 bytes)
+      -expirationSeconds: long
+      +generateToken(username, role): String
+      +isValid(token): boolean
+      +extractSubject(token): String
+      +extractRole(token): String
+    }
+  }
+}
+
+package "Spring Cloud Gateway Routes (application.yml)" {
+  component "Route /api/sensors/**" as R1
+  component "Route /api/monitoring/**" as R2
+  component "Route /api/ai/** (StripPrefix=2)" as R3
+}
+
+AuthController --> JwtUtil : signe JWT HS256
+JwtAuthFilter --> JwtUtil : valide (401) & vérifie rôle ADMIN sur DELETE (403)
+JwtAuthFilter --> R1 : X-Authenticated-User/Role
+JwtAuthFilter --> R2 : X-Authenticated-User/Role
+JwtAuthFilter --> R3 : X-Authenticated-User/Role
+@enduml

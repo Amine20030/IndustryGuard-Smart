@@ -1,0 +1,18 @@
+@startuml
+actor "Client / Dashboard" as C
+participant "api-gateway" as GW
+participant "monitoring-service\n(Resilience4j)" as MS
+participant "ai-inference-service\n(ARRÊTÉ / PANNE)" as AI
+
+C -> GW : POST /api/monitoring/analyze (JWT)
+GW -> MS : POST /api/monitoring/analyze
+MS -> AI : POST /predict (Essai 1)
+AI --x MS : Connection Refused / Timeout
+MS -> AI : POST /predict (Retry 2)
+AI --x MS : Connection Refused
+MS -> MS : Circuit Breaker OPEN -> Fallback déclenché
+MS -> MS : Enregistrer InferenceRecord(status=DEGRADED_AI_UNAVAILABLE)
+MS --> GW : 200 OK {status: "DEGRADED_AI_UNAVAILABLE", predictedClass: -1, fallback: true}
+GW --> C : 200 OK (Réponse dégradée propre, zéro crash 500)
+@enduml
+

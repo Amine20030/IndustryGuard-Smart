@@ -1,0 +1,42 @@
+@startuml ai-inference-service_design
+title ai-inference-service (FastAPI) — Architecture interne, Schémas Pydantic & Modèles
+
+package "services/ai-inference-service/app" {
+  class "main.py (FastAPI)" as App {
+    +GET /health(): dict
+    +GET /model-info(): dict
+    +POST /predict(PredictRequest): PredictResponse
+    +load_models(force_reload: bool): None
+  }
+  class PredictRequest <<Pydantic BaseModel>> {
+    +window: list[float] (len=500)
+    +model: "logreg_v3" | "cnn1d" | "tcn"
+    +threshold: float [0..1]
+  }
+  class PredictResponse <<Pydantic BaseModel>> {
+    +model_name: str
+    +predicted_class: int (0|1)
+    +label: str
+    +score: float
+    +threshold: float
+    +alert_triggered: bool
+    +latency_ms: float
+  }
+  class "preprocessing.py" as Preproc {
+    +z_normalize(window): ndarray
+    +extract_v3_features(window, spec): ndarray[28]
+  }
+  database "ml/models/ (Lecture seule)" as Models {
+    artifact "logreg_v3.joblib (défaut)"
+    artifact "feature_design.json (16 bandes FFT)"
+    artifact "cnn1d_scripted.pt (TorchScript)"
+    artifact "tcn_scripted.pt (TorchScript)"
+    artifact "model_meta.json"
+  }
+}
+
+App ..> PredictRequest : valide (422 si NaN/len!=500)
+App ..> PredictResponse : retourne
+App --> Preproc : v3 / z-norm
+App --> Models : charge au démarrage (CPU / AI_DEVICE=cuda)
+@enduml

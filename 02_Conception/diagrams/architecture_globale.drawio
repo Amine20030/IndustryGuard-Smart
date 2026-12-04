@@ -1,0 +1,62 @@
+<mxfile host="app.diagrams.net" modified="2026-12-04T04:35:00.000Z" agent="IndustryGuard" version="24.0.0">
+  <diagram id="arch-global" name="Architecture Microservices IndustryGuard Smart">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="client" value="Client Web Dashboard&#xa;(HTML/JS Nginx :3000)&#xa;+ Postman / Swagger" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="180" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="gw" value="API Gateway&#xa;Spring Cloud Gateway (:8080)&#xa;Routage + Filtre JWT (HS256)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="240" width="210" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="sensor" value="sensor-service&#xa;Spring Boot 3.4 (:8081)&#xa;Machines, Capteurs, Fenêtres&#xa;Actuator" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="610" y="100" width="220" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="monitoring" value="monitoring-service&#xa;Spring Boot 3.4 (:8082)&#xa;Inférence, Seuils, Alertes&#xa;Resilience4j (CB/Retry/Timeout)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="610" y="340" width="220" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="ai" value="ai-inference-service&#xa;Python 3.11 / FastAPI (:8000)&#xa;LogReg[v3] (.joblib) + CNN1D (TorchScript)&#xa;POST /predict | GET /health | /model-info" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="960" y="340" width="250" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="db_sensor" value="PostgreSQL&#xa;sensor_db&#xa;(machines, sensor_windows)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="960" y="100" width="170" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="db_mon" value="PostgreSQL&#xa;monitoring_db&#xa;(alerts, inference_logs)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="635" y="530" width="170" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="broker_opt" value="Extension future (optionnelle)&#xa;Kafka / RabbitMQ&#xa;(non déployé — ADR-06)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="960" y="530" width="220" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="HTTP/REST + JWT&#xa;POST /api/monitoring/analyze" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeWidth=2;" edge="1" source="client" target="gw" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="REST /api/sensors/**" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeWidth=2;" edge="1" source="gw" target="sensor" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="REST /api/monitoring/**" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeWidth=2;" edge="1" source="gw" target="monitoring" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="POST /predict (JSON 500 pts)&#xa;Resilience4j CB + Retry + Timeout" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeWidth=2;strokeColor=#9673a6;" edge="1" source="monitoring" target="ai" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="GET /internal/windows/{id}" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeWidth=1.5;" edge="1" source="monitoring" target="sensor" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="JDBC" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;" edge="1" source="sensor" target="db_sensor" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="JDBC" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;" edge="1" source="monitoring" target="db_mon" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="Événement futur: AlertCreatedEvent" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;dashed=1;strokeColor=#b85450;" edge="1" source="monitoring" target="broker_opt" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="LÉGENDE :&#xa;───► Communication synchrone HTTP/REST&#xa;- - -► Communication asynchrone (extension future, non requise ADR-06)" style="rounded=0;whiteSpace=wrap;html=1;align=left;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="530" width="470" height="80" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
+

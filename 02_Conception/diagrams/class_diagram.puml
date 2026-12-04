@@ -1,0 +1,47 @@
+@startuml
+package "sensor-service (sensor_db)" {
+  class Machine {
+    +Long id
+    +String code
+    +String name
+    +String location
+    +String status
+    +Instant createdAt
+  }
+  class SensorWindow {
+    +Long id
+    +Long machineId
+    +String sensorType
+    +int sampleLength
+    +String payloadJson
+    +Instant capturedAt
+  }
+  Machine "1" -- "0..*" SensorWindow : possède
+}
+
+package "monitoring-service (monitoring_db)" {
+  class InferenceRecord {
+    +Long id
+    +Long machineId
+    +Long windowId
+    +String modelName
+    +int predictedClass
+    +double confidenceScore
+    +double latencyMs
+    +String status
+    +Instant evaluatedAt
+  }
+  class Alert {
+    +Long id
+    +Long machineId
+    +Long inferenceRecordId
+    +String severity
+    +double score
+    +String message
+    +boolean acknowledged
+    +Instant createdAt
+  }
+  InferenceRecord "1" -- "0..1" Alert : déclenche
+}
+@enduml
+

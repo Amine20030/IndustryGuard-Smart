@@ -1,0 +1,27 @@
+@startuml
+left to right direction
+actor "Opérateur Industriel" as Op
+actor "Ingénieur Maintenance" as Eng
+actor "Capteur / PLC (Simulé)" as PLC
+
+rectangle "IndustryGuard Smart (SAI-5)" {
+  usecase "UC1: S'authentifier (JWT)" as UC1
+  usecase "UC2: Enregistrer une machine / capteur" as UC2
+  usecase "UC3: Ingérer une fenêtre de mesures (500 pts)" as UC3
+  usecase "UC4: Lancer l'inférence IA (LogReg v3 / CNN1D)" as UC4
+  usecase "UC5: Consulter les alertes & scores de confiance" as UC5
+  usecase "UC6: Acquitter une alerte (ACK)" as UC6
+  usecase "UC7: Consulter la santé & infos modèle IA" as UC7
+}
+
+Op --> UC1
+Op --> UC5
+Op --> UC6
+Eng --> UC1
+Eng --> UC2
+Eng --> UC7
+PLC --> UC3
+UC3 ..> UC4 : <<include>>
+UC4 ..> UC5 : <<extend>> (si score >= seuil)
+@enduml
+

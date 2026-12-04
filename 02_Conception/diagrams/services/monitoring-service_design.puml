@@ -1,0 +1,62 @@
+@startuml monitoring-service_design
+title monitoring-service — Architecture interne, Resilience4j & Modèle de données (monitoring_db)
+
+package "com.industryguard.monitoring" {
+  class MonitoringController <<RestController>> {
+    +analyze(AnalyzeRequest): AnalyzeResponse
+    +listAlerts(boolean activeOnly): List<Alert>
+    +acknowledgeAlert(UUID id): Alert
+    +history(): List<InferenceRecord>
+  }
+  class MonitoringService <<Service>> {
+    -aiClient: AiInferenceClient
+    -recordRepository: InferenceRecordRepository
+    -alertRepository: AlertRepository
+    -alertThreshold: double
+    +analyze(req): AnalyzeResponse
+    +listAlerts(activeOnly): List<Alert>
+    +acknowledgeAlert(id): Alert
+    +history(): List<InferenceRecord>
+  }
+  class AiInferenceClient <<Component, Resilience4j>> {
+    -restClient: RestClient (timeout=2000ms)
+    +@Retry @CircuitBreaker predict(AiPredictRequest): AiPredictResponse
+    +fallbackPredict(req, Throwable): AiPredictResponse (DEGRADED_AI_UNAVAILABLE)
+  }
+  interface InferenceRecordRepository <<JpaRepository>> {
+    +findTop50ByOrderByCreatedAtDesc(): List<InferenceRecord>
+  }
+  interface AlertRepository <<JpaRepository>> {
+    +findByAcknowledgedFalseOrderByCreatedAtDesc(): List<Alert>
+    +findTop50ByOrderByCreatedAtDesc(): List<Alert>
+  }
+  class InferenceRecord <<Entity: inference_records>> {
+    -id: UUID <<PK>>
+    -machineCode: String
+    -modelUsed: String
+    -label: String
+    -probability: double
+    -latencyMs: double
+    -degraded: boolean
+    -createdAt: Instant
+  }
+  class Alert <<Entity: alerts>> {
+    -id: UUID <<PK>>
+    -machineCode: String
+    -severity: String (CRITICAL|WARNING)
+    -message: String
+    -probability: double
+    -acknowledged: boolean
+    -createdAt: Instant
+    -acknowledgedAt: Instant
+    +acknowledge(): void
+  }
+}
+
+MonitoringController --> MonitoringService
+MonitoringService --> AiInferenceClient : REST POST /predict
+MonitoringService --> InferenceRecordRepository
+MonitoringService --> AlertRepository
+InferenceRecordRepository --> InferenceRecord
+AlertRepository --> Alert
+@enduml

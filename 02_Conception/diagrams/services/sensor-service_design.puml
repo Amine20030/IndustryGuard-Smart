@@ -1,0 +1,62 @@
+@startuml sensor-service_design
+title sensor-service — Architecture interne & Modèle de données (sensor_db)
+
+package "com.industryguard.sensor" {
+  class SensorController <<RestController>> {
+    +createMachine(CreateMachineRequest): Machine
+    +listMachines(): List<Machine>
+    +ingestWindow(IngestWindowRequest): SensorWindow
+    +recentWindows(Long machineId): List<SensorWindow>
+  }
+  class SensorService <<Service>> {
+    -machineRepo: MachineRepository
+    -windowRepo: SensorWindowRepository
+    -objectMapper: ObjectMapper
+    +createMachine(req): Machine
+    +listMachines(): List<Machine>
+    +ingestWindow(req): SensorWindow
+    +recentWindows(machineId): List<SensorWindow>
+  }
+  interface MachineRepository <<JpaRepository>> {
+    +findByCode(String code): Optional<Machine>
+  }
+  interface SensorWindowRepository <<JpaRepository>> {
+    +findTop20ByMachineIdOrderByCapturedAtDesc(Long): List<SensorWindow>
+  }
+  class Machine <<Entity: machines>> {
+    -id: Long <<PK>>
+    -code: String <<unique>>
+    -name: String
+    -location: String
+    -status: String
+    -createdAt: Instant
+  }
+  class SensorWindow <<Entity: sensor_windows>> {
+    -id: Long <<PK>>
+    -machineId: Long
+    -sensorType: String
+    -sampleLength: int (500)
+    -payloadJson: String <<TEXT>>
+    -capturedAt: Instant
+  }
+  class "SensorDtos.CreateMachineRequest" as D1 <<record>> {
+    +code: String
+    +name: String
+    +location: String
+  }
+  class "SensorDtos.IngestWindowRequest" as D2 <<record>> {
+    +machineId: Long
+    +sensorType: String
+    +values: List<Double> (size=500)
+  }
+}
+
+SensorController --> SensorService
+SensorController ..> D1
+SensorController ..> D2
+SensorService --> MachineRepository
+SensorService --> SensorWindowRepository
+MachineRepository --> Machine
+SensorWindowRepository --> SensorWindow
+Machine "1" -- "0..*" SensorWindow : machineId
+@enduml
