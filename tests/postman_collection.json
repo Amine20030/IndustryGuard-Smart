@@ -1,0 +1,84 @@
+{
+  "info": {
+    "name": "IndustryGuard Smart — SAI-5 API",
+    "description": "Collection Postman pour la soutenance (Auth JWT, Capteurs, Monitoring, Inférence IA, Actuator).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gateway", "value": "http://localhost:8080" },
+    { "key": "demo_password", "value": "CHANGE_ME_FROM_ENV" },
+    { "key": "jwt", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth — Obtenir JWT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('jwt', data.access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{gateway}}/auth/token",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"operator\",\"password\":\"{{demo_password}}\"}"
+        }
+      }
+    },
+    {
+      "name": "2. Sécurité — Refus 401 sans JWT",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway}}/api/monitoring/alerts"
+      }
+    },
+    {
+      "name": "3. Sensor — Créer une machine",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{jwt}}" }
+        ],
+        "url": "{{gateway}}/api/sensors/machines",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"FORD-M01\",\"name\":\"Moteur FordA #1\",\"location\":\"Atelier A\",\"modelType\":\"FORD-A\"}"
+        }
+      }
+    },
+    {
+      "name": "4. AI — Infos modèles (via Gateway)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }],
+        "url": "{{gateway}}/api/ai/model-info"
+      }
+    },
+    {
+      "name": "5. Monitoring — Lister les alertes",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }],
+        "url": "{{gateway}}/api/monitoring/alerts"
+      }
+    },
+    {
+      "name": "6. Observabilité — Health Gateway",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway}}/actuator/health"
+      }
+    }
+  ]
+}
+

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IndustryGuard Smart — Surveillance Industrielle IA</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #334155; padding-bottom: 14px; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: #1e3a8a; color: #93c5fd; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card { background: var(--card); border: 1px solid #334155; border-radius: 12px; padding: 18px; }
+    .card h2 { margin: 0 0 12px 0; font-size: 1.05rem; color: var(--accent); }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+    input, select { width: 100%; padding: 8px 10px; margin-top: 4px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: var(--text); }
+    button { margin-top: 12px; padding: 9px 14px; border: none; border-radius: 8px; background: var(--accent); color: #0f172a; font-weight: 700; cursor: pointer; margin-right: 6px; }
+    button.secondary { background: #334155; color: var(--text); }
+    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; color: #cbd5e1; max-height: 260px; }
+    .status-ok { color: var(--ok); font-weight: 700; }
+    .status-err { color: var(--err); font-weight: 700; }
+    .status-warn { color: var(--warn); font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>IndustryGuard Smart — Tableau de bord SAI-5</h1>
+        <small style="color:var(--muted)">Surveillance industrielle par séries temporelles (LogReg[v3] &amp; 1D CNN TorchScript)</small>
+      </div>
+      <span class="badge" id="authBadge">Non authentifié</span>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Authentification JWT (API Gateway)</h2>
+        <label>Passerelle URL</label>
+        <input id="gatewayUrl" value="http://localhost:8088">
+        <label>Utilisateur</label>
+        <input id="username" value="operator">
+        <label>Mot de passe</label>
+        <input id="password" type="password" placeholder="Mot de passe défini dans .env">
+        <button onclick="login()">Obtenir JWT</button>
+        <pre id="authOut">Cliquez sur « Obtenir JWT » pour vous connecter.</pre>
+      </div>
+
+      <div class="card">
+        <h2>2. Analyse d'une fenêtre capteur (500 pts)</h2>
+        <label>Code Machine</label>
+        <input id="machineCode" value="FORD-M01">
+        <label>Modèle d'inférence IA</label>
+        <select id="modelSelect">
+          <option value="logreg_v3">LogReg[v3] (Recommandé — Macro-F1 0.9401, 1.4 ms)</option>
+          <option value="cnn1d">1D CNN TorchScript (Baseline Deep — Macro-F1 0.9355)</option>
+        </select>
+        <label>Signal de test</label>
+        <select id="signalPreset">
+          <option value="normal">Signal synthétique sain (sinusoïde basse fréquence)</option>
+          <option value="anomaly">Signal synthétique défaillant (harmoniques + chocs)</option>
+        </select>
+        <button onclick="runAnalysis()">Analyser via Monitoring Service</button>
+        <pre id="analyzeOut">En attente d'analyse...</pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Alertes actives (monitoring-service)</h2>
+      <button class="secondary" onclick="loadAlerts()">Rafraîchir les alertes</button>
+      <table>
+        <thead><tr><th>Date</th><th>Machine</th><th>Sévérité</th><th>Message</th><th>Probabilité</th><th>Statut</th></tr></thead>
+        <tbody id="alertsBody"><tr><td colspan="6" style="color:var(--muted)">Aucune alerte chargée.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
+
