@@ -1,0 +1,5 @@
+model,val_macro_f1,test_macro_f1,test_auc,train_s,seed,status
+"BiGRU (Fix 1: mean-pool, decim x2, lr=3e-3, clip=1.0)",0.9098,0.9333,0.979,82.59,42,bonus_diagnostic
+"ConvStem+BiGRU (Fix 2: conv stride=4, mean-pool, lr=1e-3)",0.8379,0.8519,0.9473,41.75,42,bonus_diagnostic
+"BiLSTM (Fix 1: mean-pool, decim x2, lr=3e-3, clip=1.0)",0.7708,0.8,0.8681,27.55,42,bonus_diagnostic
+"ConvStem+BiLSTM (Fix 2: conv stride=4, mean-pool, lr=1e-3)",0.8396,0.8548,0.9279,20.61,42,bonus_diagnostic

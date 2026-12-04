@@ -1,0 +1,719 @@
+﻿pdflatex : pdflatex: security risk: running with elevated privileges
+At line:2 char:1
++ pdflatex -interaction=nonstopmode paper.tex 2>&1 | Out-File -FilePath ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (pdflatex: secur...ated privileges:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex.fmt)
+ restricted \write18 enabled.
+entering extended mode
+(paper.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2025-12-24>
+(C:\Program Files\MiKTeX\tex/latex/elsarticle\elsarticle.cls
+Document Class: elsarticle 2026/01/09, 3.5: Elsevier Ltd
+(C:\Program Files\MiKTeX\tex/latex/base\fontenc.sty)
+(C:\Program Files\MiKTeX\tex/latex/l3kernel\expl3.sty
+(C:\Program Files\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def))
+(C:\Program Files\MiKTeX\tex/latex/l3packages/xparse\xparse.sty)
+(C:\Program Files\MiKTeX\tex/latex/etoolbox\etoolbox.sty)
+(C:\Program Files\MiKTeX\tex/latex/base\article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(C:\Program Files\MiKTeX\tex/latex/base\size10.clo))
+(C:\Program Files\MiKTeX\tex/latex/graphics\graphicx.sty
+(C:\Program Files\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\Program Files\MiKTeX\tex/latex/graphics\graphics.sty
+(C:\Program Files\MiKTeX\tex/latex/graphics\trig.sty)
+(C:\Program Files\MiKTeX\tex/latex/graphics-cfg\graphics.cfg)
+(C:\Program Files\MiKTeX\tex/latex/graphics-def\pdftex.def)))
+(C:\Program Files\MiKTeX\tex/latex/natbib\natbib.sty)
+(C:\Program Files\MiKTeX\tex/latex/geometry\geometry.sty
+(C:\Program Files\MiKTeX\tex/generic/iftex\ifvtex.sty
+(C:\Program Files\MiKTeX\tex/generic/iftex\iftex.sty))
+(C:\Program Files\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\Program Files\MiKTeX\tex/latex/base\fleqn.clo))
+(C:\Program Files\MiKTeX\tex/latex/base\fontenc.sty)
+(C:\Program Files\MiKTeX\tex/latex/lm\lmodern.sty)
+(C:\Program Files\MiKTeX\tex/latex/base\inputenc.sty)
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amstext.sty
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amsgen.sty))
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\Program Files\MiKTeX\tex/latex/amsfonts\amssymb.sty
+(C:\Program Files\MiKTeX\tex/latex/amsfonts\amsfonts.sty))
+(C:\Program Files\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\Program Files\MiKTeX\tex/latex/float\float.sty)
+(C:\Program Files\MiKTeX\tex/latex/multirow\multirow.sty)
+(C:\Program Files\MiKTeX\tex/latex/tools\array.sty)
+(C:\Program Files\MiKTeX\tex/latex/url\url.sty)
+(C:\Program Files\MiKTeX\tex/latex/microtype\microtype.sty
+(C:\Program Files\MiKTeX\tex/latex/microtype\microtype-pdftex.def)
+(C:\Program Files\MiKTeX\tex/latex/microtype\microtype.cfg))
+(C:\Program Files\MiKTeX\tex/latex/xcolor\xcolor.sty
+(C:\Program Files\MiKTeX\tex/latex/graphics-cfg\color.cfg)
+(C:\Program Files\MiKTeX\tex/latex/graphics\mathcolor.ltx))
+(C:\Program Files\MiKTeX\tex/latex/caption\caption.sty
+(C:\Program Files\MiKTeX\tex/latex/caption\caption3.sty
+(C:\Program Files\MiKTeX\tex/latex/caption\caption-elsarticle.sto)))
+(C:\Program Files\MiKTeX\tex/latex/caption\subcaption.sty)
+(C:\Program Files\MiKTeX\tex/latex/hyperref\hyperref.sty
+(C:\Program Files\MiKTeX\tex/latex/kvsetkeys\kvsetkeys.sty)
+(C:\Program Files\MiKTeX\tex/generic/kvdefinekeys\kvdefinekeys.sty)
+(C:\Program Files\MiKTeX\tex/generic/pdfescape\pdfescape.sty
+(C:\Program Files\MiKTeX\tex/generic/ltxcmds\ltxcmds.sty)
+(C:\Program Files\MiKTeX\tex/generic/pdftexcmds\pdftexcmds.sty
+(C:\Program Files\MiKTeX\tex/generic/infwarerr\infwarerr.sty)))
+(C:\Program Files\MiKTeX\tex/latex/hycolor\hycolor.sty)
+(C:\Program Files\MiKTeX\tex/latex/hyperref\nameref.sty
+(C:\Program Files\MiKTeX\tex/latex/refcount\refcount.sty)
+(C:\Program Files\MiKTeX\tex/generic/gettitlestring\gettitlestring.sty
+(C:\Program Files\MiKTeX\tex/latex/kvoptions\kvoptions.sty)))
+(C:\Program Files\MiKTeX\tex/generic/stringenc\stringenc.sty)
+(C:\Program Files\MiKTeX\tex/latex/hyperref\pd1enc.def)
+(C:\Program Files\MiKTeX\tex/generic/intcalc\intcalc.sty)
+(C:\Program Files\MiKTeX\tex/latex/hyperref\puenc.def)
+(C:\Program Files\MiKTeX\tex/generic/bitset\bitset.sty
+(C:\Program Files\MiKTeX\tex/generic/bigintcalc\bigintcalc.sty)))
+(C:\Program Files\MiKTeX\tex/latex/hyperref\hpdftex.def
+(C:\Program Files\MiKTeX\tex/latex/rerunfilecheck\rerunfilecheck.sty
+(C:\Program Files\MiKTeX\tex/generic/uniquecounter\uniquecounter.sty)))
+(C:\Program Files\MiKTeX\tex/latex/lm\t1lmr.fd)
+No file paper.aux.
+(C:\Program Files\MiKTeX\tex/context/base/mkii\supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+) (C:\Program Files\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-base.sty
+(C:\Program Files\MiKTeX\tex/latex/00miktex\epstopdf-sys.cfg))
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(C:\Program Files\MiKTeX\tex/latex/microtype\mt-cmr.cfg)
+(C:\Program Files\MiKTeX\tex/latex/lm\ot1lmr.fd)
+(C:\Program Files\MiKTeX\tex/latex/lm\omllmm.fd)
+(C:\Program Files\MiKTeX\tex/latex/lm\omslmsy.fd)
+(C:\Program Files\MiKTeX\tex/latex/lm\omxlmex.fd)
+(C:\Program Files\MiKTeX\tex/latex/amsfonts\umsa.fd)
+(C:\Program Files\MiKTeX\tex/latex/microtype\mt-msa.cfg)
+(C:\Program Files\MiKTeX\tex/latex/amsfonts\umsb.fd)
+(C:\Program Files\MiKTeX\tex/latex/microtype\mt-msb.cfg)
+
+Package natbib Warning: Citation `wang2017' on page 1 undefined on input line 8
+9.
+
+
+Package natbib Warning: Citation `bai2018' on page 1 undefined on input line 93
+.
+
+
+Package natbib Warning: Citation `yu2016' on page 1 undefined on input line 93.
+
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\<def>-command' on input line 104.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\cnotenum' on input line 104.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\<def>-command' on input line 104.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\@corref' on input line 104.
+
+[1{C:/Users/NOONE/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Program 
+Files/MiKTeX/fonts/enc/dvips/lm/lm-ec.enc}{C:/Program Files/MiKTeX/fonts/enc/dv
+ips/lm/lm-mathit.enc}{C:/Program Files/MiKTeX/fonts/enc/dvips/lm/lm-rm.enc}{C:/
+Program Files/MiKTeX/fonts/enc/dvips/lm/lm-mathsy.enc}]
+
+LaTeX Warning: Reference `sec:datasets' on page 2 undefined on input line 106.
+
+
+Package natbib Warning: Citation `dau2019' on page 2 undefined on input line 10
+7.
+
+
+Package natbib Warning: Citation `hendriks2022' on page 2 undefined on input li
+ne 110.
+
+
+Package natbib Warning: Citation `rosa2024' on page 2 undefined on input line 1
+10.
+
+
+Package natbib Warning: Citation `vieira2026' on page 2 undefined on input line
+ 110.
+
+
+Overfull \hbox (2.24669pt too wide) in paragraph at lines 137--140
+\T1/lmr/m/n/10 (-20) ref-er-ence ROCKET/MiniRocket im-ple-men-ta-tions, not
+
+Overfull \hbox (2.7705pt too wide) in paragraph at lines 140--143
+[]\T1/lmr/m/n/10 (-20) Equivalence rather than sig-nif-i-cance: paired-bootstra
+p
+
+LaTeX Warning: Reference `sec:methods' on page 2 undefined on input line 149.
+
+
+LaTeX Warning: Reference `sec:results' on page 2 undefined on input line 151.
+
+
+LaTeX Warning: Reference `sec:discussion' on page 2 undefined on input line 151
+.
+
+
+LaTeX Warning: Reference `sec:conclusions' on page 2 undefined on input line 15
+2.
+
+
+Package natbib Warning: Citation `breiman2001' on page 2 undefined on input lin
+e 168.
+
+
+Package natbib Warning: Citation `ioffe2015' on page 2 undefined on input line 
+176.
+
+
+Package natbib Warning: Citation `salimans2016' on page 2 undefined on input li
+ne 189.
+
+
+Package natbib Warning: Citation `srivastava2014' on page 2 undefined on input 
+line 189.
+
+
+Overfull \hbox (1.09724pt too wide) in paragraph at lines 188--191
+ []\T1/lmr/m/it/10 (-20) Temporal con-vo-lu-tional net-work..[] \T1/lmr/m/n/10 
+(-20) A stack of resid-ual blocks,
+(C:\Program Files\MiKTeX\tex/latex/lm\t1lmtt.fd)
+
+LaTeX Warning: Reference `fig:arch' on page 2 undefined on input line 207.
+
+[2{C:/Program Files/MiKTeX/fonts/enc/dvips/lm/lm-mathex.enc}]
+
+Package natbib Warning: Citation `chen2016' on page 3 undefined on input line 2
+09.
+
+
+Package natbib Warning: Citation `hochreiter1997' on page 3 undefined on input 
+line 217.
+
+
+Package natbib Warning: Citation `cho2014' on page 3 undefined on input line 21
+7.
+
+
+LaTeX Warning: Reference `sec:design' on page 3 undefined on input line 220.
+
+
+Package natbib Warning: Citation `wang2017' on page 3 undefined on input line 2
+23.
+
+
+Package natbib Warning: Citation `fawaz2020' on page 3 undefined on input line 
+225.
+
+
+Package natbib Warning: Citation `dempster2020' on page 3 undefined on input li
+ne 230.
+
+
+Package natbib Warning: Citation `kingma2015' on page 3 undefined on input line
+ 248.
+
+
+LaTeX Warning: Reference `tab:datasets' on page 3 undefined on input line 269.
+
+
+LaTeX Warning: Reference `sec:protocol' on page 3 undefined on input line 275.
+
+
+LaTeX Warning: Reference `sec:protocol' on page 3 undefined on input line 275.
+
+
+Package natbib Warning: Citation `dau2019' on page 3 undefined on input line 29
+3.
+
+
+Package natbib Warning: Citation `keras' on page 3 undefined on input line 294.
+
+
+
+Package natbib Warning: Citation `cwru' on page 3 undefined on input line 308.
+
+
+LaTeX Warning: Reference `app:cwru' on page 3 undefined on input line 309.
+
+
+Package natbib Warning: Citation `smith2015' on page 3 undefined on input line 
+310.
+
+
+LaTeX Warning: Reference `sec:protocol' on page 3 undefined on input line 314.
+
+[3 <./figs/fig02_architectures.png>]
+
+Package natbib Warning: Citation `lessmeier2016' on page 4 undefined on input l
+ine 319.
+
+
+Package natbib Warning: Citation `hendriks2022' on page 4 undefined on input li
+ne 341.
+
+
+Package natbib Warning: Citation `rosa2024' on page 4 undefined on input line 3
+41.
+
+
+Package natbib Warning: Citation `vieira2026' on page 4 undefined on input line
+ 341.
+
+
+Package natbib Warning: Citation `fawaz2019' on page 4 undefined on input line 
+349.
+
+
+Package natbib Warning: Citation `wang2017' on page 4 undefined on input line 3
+52.
+
+
+Package natbib Warning: Citation `fawaz2020' on page 4 undefined on input line 
+353.
+
+
+Package natbib Warning: Citation `dempster2020' on page 4 undefined on input li
+ne 355.
+
+
+Overfull \hbox (0.16699pt too wide) in paragraph at lines 349--360
+ []\T1/lmr/m/it/10 (-20) Deep time-series clas-si-fi-ca-tion..[] \T1/lmr/m/n/10
+ (-20) The re-view of Is-mail Fawaz
+
+Package natbib Warning: Citation `oord2016' on page 4 undefined on input line 3
+62.
+
+
+Package natbib Warning: Citation `yu2016' on page 4 undefined on input line 363
+.
+
+
+Package natbib Warning: Citation `bai2018' on page 4 undefined on input line 36
+4.
+
+
+Package natbib Warning: Citation `lea2017' on page 4 undefined on input line 36
+6.
+
+
+Package natbib Warning: Citation `dau2019' on page 4 undefined on input line 37
+2.
+
+
+Package natbib Warning: Citation `barroquero2021' on page 4 undefined on input 
+line 372.
+
+
+Package natbib Warning: Citation `raouhi2022' on page 4 undefined on input line
+ 381.
+
+[4]
+
+LaTeX Warning: Reference `sec:features' on page 5 undefined on input line 397.
+
+
+LaTeX Warning: Reference `fig:workflow' on page 5 undefined on input line 401.
+
+
+LaTeX Warning: Reference `sec:datasets' on page 5 undefined on input line 423.
+
+
+LaTeX Warning: Reference `tab:protocol' on page 5 undefined on input line 423.
+
+
+Package natbib Warning: Citation `paszke2019' on page 5 undefined on input line
+ 482.
+
+
+Package natbib Warning: Citation `pedregosa2011' on page 5 undefined on input l
+ine 482.
+
+
+Overfull \hbox (64.20929pt too wide) in paragraph at lines 489--501
+\T1/lmr/m/n/10 (-20) ity, bud-get), \T1/lmtt/m/n/10 01_forda_round4\T1/lmr/m/n/
+10 (-20) , \T1/lmtt/m/n/10 02_cwru_round4\T1/lmr/m/n/10 (-20) , \T1/lmtt/m/n/10
+ 03_paderborn_round4
+[5 <./figs/fig01_workflow.png> <./figs/fig03_eda.png>]
+
+LaTeX Warning: Reference `tab:arch' on page 6 undefined on input line 523.
+
+
+Package natbib Warning: Citation `wang2017' on page 6 undefined on input line 5
+27.
+
+
+Package natbib Warning: Citation `fawaz2020' on page 6 undefined on input line 
+527.
+
+
+Package natbib Warning: Citation `dempster2020' on page 6 undefined on input li
+ne 528.
+
+(tables_round4.tex)
+
+LaTeX Warning: Reference `tab:forda' on page 6 undefined on input line 588.
+
+[6]
+
+LaTeX Warning: Reference `tab:tost' on page 7 undefined on input line 602.
+
+
+Overfull \hbox (3.30444pt too wide) in paragraph at lines 598--611
+\T1/lmr/m/n/10 (-20) (0.9398) and 1D CNN (0.9366), while In-cep-tion-Time (0.95
+18)
+
+LaTeX Warning: Reference `tab:cwru' on page 7 undefined on input line 619.
+
+
+LaTeX Warning: Reference `tab:tost' on page 7 undefined on input line 621.
+
+[7]
+
+LaTeX Warning: Reference `tab:cross' on page 8 undefined on input line 661.
+
+
+LaTeX Warning: Reference `sec:res-paderborn' on page 8 undefined on input line 
+669.
+
+
+LaTeX Warning: Reference `tab:forda' on page 8 undefined on input line 681.
+
+[8]
+
+LaTeX Warning: Reference `tab:calibration' on page 9 undefined on input line 68
+6.
+
+
+LaTeX Warning: Reference `tab:thresholds' on page 9 undefined on input line 693
+.
+
+
+LaTeX Warning: Reference `tab:forda' on page 9 undefined on input line 715.
+
+
+LaTeX Warning: Reference `tab:latency' on page 9 undefined on input line 717.
+
+[9]
+
+LaTeX Warning: Reference `tab:lit' on page 10 undefined on input line 728.
+
+
+Package natbib Warning: Citation `barroquero2021' on page 10 undefined on input
+ line 730.
+
+
+Package natbib Warning: Citation `barroquero2021' on page 10 undefined on input
+ line 747.
+
+
+Package natbib Warning: Citation `barroquero2021' on page 10 undefined on input
+ line 748.
+
+
+LaTeX Warning: Reference `tab:forda' on page 10 undefined on input line 749.
+
+
+LaTeX Warning: Reference `tab:forda' on page 10 undefined on input line 750.
+
+
+LaTeX Warning: Reference `tab:forda' on page 10 undefined on input line 751.
+
+[10]
+
+LaTeX Warning: Reference `tab:calibration' on page 11 undefined on input line 7
+95.
+
+[11] [12]
+
+Package natbib Warning: Citation `lessmeier2016' on page 13 undefined on input 
+line 871.
+
+
+Overfull \hbox (25.21542pt too wide) in paragraph at lines 865--875
+\T1/lmr/m/n/10 (-20) ([]$\T1/lmtt/m/n/10 https : / / www . timeseriesclassifica
+tion . com / description .
+
+Overfull \hbox (12.13136pt too wide) in paragraph at lines 865--875
+\T1/lmr/m/n/10 (-20) ter ([]$\T1/lmtt/m/n/10 https : / / engineering . case . e
+du / bearingdatacenter$[]\T1/lmr/m/n/10 (-20) ).
+
+Overfull \hbox (11.68823pt too wide) in paragraph at lines 865--875
+\T1/lmtt/m/n/10 uni-[]paderborn . de / kat / BearingDataCenter/$[]\T1/lmr/m/n/1
+0 (-20) ); the bearing-
+
+Underfull \hbox (badness 1043) in paragraph at lines 897--900
+[]\T1/lmr/m/n/10 (+20) H. A. Dau, A. Bag-nall, K. Kam-gar, C.-C. M.
+
+Underfull \hbox (badness 10000) in paragraph at lines 911--913
+\T1/lmr/m/n/10 (+20) Keras ex-am-ple, []$\T1/lmtt/m/n/10 https : / / keras . io
+ / examples /
+
+Underfull \hbox (badness 10000) in paragraph at lines 911--913
+\T1/lmtt/m/n/10 timeseries / timeseries _ classification _ from _
+[13] [14] (appendix_configs.tex
+Overfull \hbox (134.24889pt too wide) in paragraph at lines 4--22
+ [][] 
+
+Overfull \hbox (134.24889pt too wide) in paragraph at lines 26--33
+ [][] 
+
+Overfull \hbox (134.24889pt too wide) in paragraph at lines 37--44
+ [][] 
+) (appendix_perseed.tex [15]
+Overfull \vbox (296.86304pt too high) has occurred while \output is active)
+[16]
+
+Package natbib Warning: There were undefined citations.
+
+[17] (paper.aux
+
+Package natbib Warning: Citation(s) may have changed.
+(natbib)                Rerun to get citations correct.
+
+)
+
+LaTeX Warning: There were undefined references.
+
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+
+Package rerunfilecheck Warning: File `paper.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+ )
+(see the transcript file for additional information)<C:/Program Files/MiKTeX/fo
+nts/type1/public/lm/lmbx10.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/l
+mbx9.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmex10.pfb><C:/Program 
+Files/MiKTeX/fonts/type1/public/lm/lmmi10.pfb><C:/Program Files/MiKTeX/fonts/ty
+pe1/public/lm/lmmi6.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmmi7.pf
+b><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmmi9.pfb><C:/Program Files/Mi
+KTeX/fonts/type1/public/lm/lmr10.pfb><C:/Program Files/MiKTeX/fonts/type1/publi
+c/lm/lmr12.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmr7.pfb><C:/Prog
+ram Files/MiKTeX/fonts/type1/public/lm/lmr8.pfb><C:/Program Files/MiKTeX/fonts/
+type1/public/lm/lmr9.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmri10.
+pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmri7.pfb><C:/Program Files/
+MiKTeX/fonts/type1/public/lm/lmri8.pfb><C:/Program Files/MiKTeX/fonts/type1/pub
+lic/lm/lmsy10.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmsy6.pfb><C:/
+Program Files/MiKTeX/fonts/type1/public/lm/lmsy7.pfb><C:/Program Files/MiKTeX/f
+onts/type1/public/lm/lmsy8.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/l
+msy9.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmtt10.pfb><C:/Program 
+Files/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on paper.pdf (17 pages, 911796 bytes).
+Transcript written on paper.log.
+pdflatex : pdflatex: security risk: running with elevated privileges
+At line:3 char:1
++ pdflatex -interaction=nonstopmode paper.tex 2>&1 | Out-File -Append - ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (pdflatex: secur...ated privileges:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex.fmt)
+ restricted \write18 enabled.
+entering extended mode
+(paper.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2025-12-24>
+(C:\Program Files\MiKTeX\tex/latex/elsarticle\elsarticle.cls
+Document Class: elsarticle 2026/01/09, 3.5: Elsevier Ltd
+(C:\Program Files\MiKTeX\tex/latex/base\fontenc.sty)
+(C:\Program Files\MiKTeX\tex/latex/l3kernel\expl3.sty
+(C:\Program Files\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def))
+(C:\Program Files\MiKTeX\tex/latex/l3packages/xparse\xparse.sty)
+(C:\Program Files\MiKTeX\tex/latex/etoolbox\etoolbox.sty)
+(C:\Program Files\MiKTeX\tex/latex/base\article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(C:\Program Files\MiKTeX\tex/latex/base\size10.clo))
+(C:\Program Files\MiKTeX\tex/latex/graphics\graphicx.sty
+(C:\Program Files\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\Program Files\MiKTeX\tex/latex/graphics\graphics.sty
+(C:\Program Files\MiKTeX\tex/latex/graphics\trig.sty)
+(C:\Program Files\MiKTeX\tex/latex/graphics-cfg\graphics.cfg)
+(C:\Program Files\MiKTeX\tex/latex/graphics-def\pdftex.def))) (paper.spl)
+(C:\Program Files\MiKTeX\tex/latex/natbib\natbib.sty)
+(C:\Program Files\MiKTeX\tex/latex/geometry\geometry.sty
+(C:\Program Files\MiKTeX\tex/generic/iftex\ifvtex.sty
+(C:\Program Files\MiKTeX\tex/generic/iftex\iftex.sty))
+(C:\Program Files\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\Program Files\MiKTeX\tex/latex/base\fleqn.clo))
+(C:\Program Files\MiKTeX\tex/latex/base\fontenc.sty)
+(C:\Program Files\MiKTeX\tex/latex/lm\lmodern.sty)
+(C:\Program Files\MiKTeX\tex/latex/base\inputenc.sty)
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amstext.sty
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amsgen.sty))
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\Program Files\MiKTeX\tex/latex/amsfonts\amssymb.sty
+(C:\Program Files\MiKTeX\tex/latex/amsfonts\amsfonts.sty))
+(C:\Program Files\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\Program Files\MiKTeX\tex/latex/float\float.sty)
+(C:\Program Files\MiKTeX\tex/latex/multirow\multirow.sty)
+(C:\Program Files\MiKTeX\tex/latex/tools\array.sty)
+(C:\Program Files\MiKTeX\tex/latex/url\url.sty)
+(C:\Program Files\MiKTeX\tex/latex/microtype\microtype.sty
+(C:\Program Files\MiKTeX\tex/latex/microtype\microtype-pdftex.def)
+(C:\Program Files\MiKTeX\tex/latex/microtype\microtype.cfg))
+(C:\Program Files\MiKTeX\tex/latex/xcolor\xcolor.sty
+(C:\Program Files\MiKTeX\tex/latex/graphics-cfg\color.cfg)
+(C:\Program Files\MiKTeX\tex/latex/graphics\mathcolor.ltx))
+(C:\Program Files\MiKTeX\tex/latex/caption\caption.sty
+(C:\Program Files\MiKTeX\tex/latex/caption\caption3.sty
+(C:\Program Files\MiKTeX\tex/latex/caption\caption-elsarticle.sto)))
+(C:\Program Files\MiKTeX\tex/latex/caption\subcaption.sty)
+(C:\Program Files\MiKTeX\tex/latex/hyperref\hyperref.sty
+(C:\Program Files\MiKTeX\tex/latex/kvsetkeys\kvsetkeys.sty)
+(C:\Program Files\MiKTeX\tex/generic/kvdefinekeys\kvdefinekeys.sty)
+(C:\Program Files\MiKTeX\tex/generic/pdfescape\pdfescape.sty
+(C:\Program Files\MiKTeX\tex/generic/ltxcmds\ltxcmds.sty)
+(C:\Program Files\MiKTeX\tex/generic/pdftexcmds\pdftexcmds.sty
+(C:\Program Files\MiKTeX\tex/generic/infwarerr\infwarerr.sty)))
+(C:\Program Files\MiKTeX\tex/latex/hycolor\hycolor.sty)
+(C:\Program Files\MiKTeX\tex/latex/hyperref\nameref.sty
+(C:\Program Files\MiKTeX\tex/latex/refcount\refcount.sty)
+(C:\Program Files\MiKTeX\tex/generic/gettitlestring\gettitlestring.sty
+(C:\Program Files\MiKTeX\tex/latex/kvoptions\kvoptions.sty)))
+(C:\Program Files\MiKTeX\tex/generic/stringenc\stringenc.sty)
+(C:\Program Files\MiKTeX\tex/latex/hyperref\pd1enc.def)
+(C:\Program Files\MiKTeX\tex/generic/intcalc\intcalc.sty)
+(C:\Program Files\MiKTeX\tex/latex/hyperref\puenc.def)
+(C:\Program Files\MiKTeX\tex/generic/bitset\bitset.sty
+(C:\Program Files\MiKTeX\tex/generic/bigintcalc\bigintcalc.sty)))
+(C:\Program Files\MiKTeX\tex/latex/hyperref\hpdftex.def
+(C:\Program Files\MiKTeX\tex/latex/rerunfilecheck\rerunfilecheck.sty
+(C:\Program Files\MiKTeX\tex/generic/uniquecounter\uniquecounter.sty)))
+(C:\Program Files\MiKTeX\tex/latex/lm\t1lmr.fd) (paper.aux)
+(C:\Program Files\MiKTeX\tex/context/base/mkii\supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+) (C:\Program Files\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-base.sty
+(C:\Program Files\MiKTeX\tex/latex/00miktex\epstopdf-sys.cfg))
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(C:\Program Files\MiKTeX\tex/latex/microtype\mt-cmr.cfg) (paper.out) (paper.out
+) (C:\Program Files\MiKTeX\tex/latex/lm\ot1lmr.fd)
+(C:\Program Files\MiKTeX\tex/latex/lm\omllmm.fd)
+(C:\Program Files\MiKTeX\tex/latex/lm\omslmsy.fd)
+(C:\Program Files\MiKTeX\tex/latex/lm\omxlmex.fd)
+(C:\Program Files\MiKTeX\tex/latex/amsfonts\umsa.fd)
+(C:\Program Files\MiKTeX\tex/latex/microtype\mt-msa.cfg)
+(C:\Program Files\MiKTeX\tex/latex/amsfonts\umsb.fd)
+(C:\Program Files\MiKTeX\tex/latex/microtype\mt-msb.cfg)
+(C:\Program Files\MiKTeX\tex/latex/lm\t1lmtt.fd)
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\<def>-command' on input line 103.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\cnotenum' on input line 103.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\<def>-command' on input line 103.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\@corref' on input line 103.
+
+[1{C:/Users/NOONE/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Program 
+Files/MiKTeX/fonts/enc/dvips/lm/lm-ec.enc}{C:/Program Files/MiKTeX/fonts/enc/dv
+ips/lm/lm-mathsy.enc}{C:/Program Files/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc}
+{C:/Program Files/MiKTeX/fonts/enc/dvips/lm/lm-rm.enc}]
+Overfull \hbox (2.24669pt too wide) in paragraph at lines 137--140
+\T1/lmr/m/n/10 (-20) ref-er-ence ROCKET/MiniRocket im-ple-men-ta-tions, not
+
+Overfull \hbox (2.7705pt too wide) in paragraph at lines 140--143
+[]\T1/lmr/m/n/10 (-20) Equivalence rather than sig-nif-i-cance: paired-bootstra
+p
+
+Overfull \hbox (1.09724pt too wide) in paragraph at lines 188--191
+ []\T1/lmr/m/it/10 (-20) Temporal con-vo-lu-tional net-work..[] \T1/lmr/m/n/10 
+(-20) A stack of resid-ual blocks,
+[2{C:/Program Files/MiKTeX/fonts/enc/dvips/lm/lm-mathex.enc}] [3 <./figs/fig02_
+architectures.png>]
+Overfull \hbox (0.16699pt too wide) in paragraph at lines 349--360
+ []\T1/lmr/m/it/10 (-20) Deep time-series clas-si-fi-ca-tion..[] \T1/lmr/m/n/10
+ (-20) The re-view of Is-mail Fawaz
+[4]
+Overfull \hbox (64.20929pt too wide) in paragraph at lines 489--501
+\T1/lmr/m/n/10 (-20) ity, bud-get), \T1/lmtt/m/n/10 01_forda_round4\T1/lmr/m/n/
+10 (-20) , \T1/lmtt/m/n/10 02_cwru_round4\T1/lmr/m/n/10 (-20) , \T1/lmtt/m/n/10
+ 03_paderborn_round4
+[5 <./figs/fig01_workflow.png> <./figs/fig03_eda.png>] (tables_round4.tex)
+[6]
+Overfull \hbox (3.30444pt too wide) in paragraph at lines 598--611
+\T1/lmr/m/n/10 (-20) (0.9398) and 1D CNN (0.9366), while In-cep-tion-Time (0.95
+18)
+[7] [8] [9] [10] [11] [12]
+Overfull \hbox (25.21542pt too wide) in paragraph at lines 865--875
+\T1/lmr/m/n/10 (-20) ([]$\T1/lmtt/m/n/10 https : / / www . timeseriesclassifica
+tion . com / description .
+
+Overfull \hbox (12.13136pt too wide) in paragraph at lines 865--875
+\T1/lmr/m/n/10 (-20) ter ([]$\T1/lmtt/m/n/10 https : / / engineering . case . e
+du / bearingdatacenter$[]\T1/lmr/m/n/10 (-20) ).
+
+Overfull \hbox (11.68823pt too wide) in paragraph at lines 865--875
+\T1/lmtt/m/n/10 uni-[]paderborn . de / kat / BearingDataCenter/$[]\T1/lmr/m/n/1
+0 (-20) ); the bearing-
+
+Underfull \hbox (badness 1043) in paragraph at lines 897--900
+[]\T1/lmr/m/n/10 (+20) H. A. Dau, A. Bag-nall, K. Kam-gar, C.-C. M.
+
+Underfull \hbox (badness 10000) in paragraph at lines 911--913
+\T1/lmr/m/n/10 (+20) Keras ex-am-ple, []$\T1/lmtt/m/n/10 https : / / keras . io
+ / examples /
+
+Underfull \hbox (badness 10000) in paragraph at lines 911--913
+\T1/lmtt/m/n/10 timeseries / timeseries _ classification _ from _
+[13] [14] (appendix_configs.tex
+Overfull \hbox (134.24889pt too wide) in paragraph at lines 4--22
+ [][] 
+
+Overfull \hbox (134.24889pt too wide) in paragraph at lines 26--33
+ [][] 
+
+Overfull \hbox (134.24889pt too wide) in paragraph at lines 37--44
+ [][] 
+) (appendix_perseed.tex [15]
+Overfull \vbox (296.86304pt too high) has occurred while \output is active)
+[16] [17] (paper.aux)
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+ )
+(see the transcript file for additional information)<C:/Program Files/MiKTeX/fo
+nts/type1/public/lm/lmbx10.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/l
+mbx9.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmex10.pfb><C:/Program 
+Files/MiKTeX/fonts/type1/public/lm/lmmi10.pfb><C:/Program Files/MiKTeX/fonts/ty
+pe1/public/lm/lmmi6.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmmi7.pf
+b><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmmi9.pfb><C:/Program Files/Mi
+KTeX/fonts/type1/public/lm/lmr10.pfb><C:/Program Files/MiKTeX/fonts/type1/publi
+c/lm/lmr12.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmr7.pfb><C:/Prog
+ram Files/MiKTeX/fonts/type1/public/lm/lmr8.pfb><C:/Program Files/MiKTeX/fonts/
+type1/public/lm/lmr9.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmri10.
+pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmri7.pfb><C:/Program Files/
+MiKTeX/fonts/type1/public/lm/lmri8.pfb><C:/Program Files/MiKTeX/fonts/type1/pub
+lic/lm/lmsy10.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmsy6.pfb><C:/
+Program Files/MiKTeX/fonts/type1/public/lm/lmsy7.pfb><C:/Program Files/MiKTeX/f
+onts/type1/public/lm/lmsy8.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/l
+msy9.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmtt10.pfb><C:/Program 
+Files/MiKTeX/fonts/type1/public/lm/lmtt8.pfb><C:/Program Files/MiKTeX/fonts/typ
+e1/public/amsfonts/symbols/msbm10.pfb>
+Output written on paper.pdf (17 pages, 958693 bytes).
+Transcript written on paper.log.

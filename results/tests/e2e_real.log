@@ -1,0 +1,21 @@
+=== ÉTAPE 6 : CONTRÔLES DE SANTÉ & SÉCURITÉ SUR DOCKER RÉEL (Gateway=http://localhost:8088) ===
+[HEALTH] FastAPI /health              -> HTTP 200 (26.48 ms) | {"status":"UP","device":"cpu","models_loaded":{"logreg_v3":true,"cnn1d":false,"tcn":false},"default_model":"logreg_v3"}
+[HEALTH] FastAPI /model-info          -> HTTP 200 (32.88 ms) | {"project":"IndustryGuard Smart (SAI-5)","dataset":"FordA (UCR official split 3601/1320)","input_length":500,"labels":{"0":"class 0 (label -1)","1":"class 1 (la
+[HEALTH] Gateway /actuator/health     -> HTTP 200 (230.64 ms) | {"status":"UP","components":{"discoveryComposite":{"description":"Discovery Client not initialized","status":"UNKNOWN","components":{"discoveryClient":{"descrip
+[HEALTH] Sensor /actuator/health      -> HTTP 200 (23.93 ms) | {"status":"UP"}
+[HEALTH] Monitoring /actuator/health  -> HTTP 200 (29.78 ms) | {"status":"UP","components":{"circuitBreakers":{"status":"UP","details":{"aiInference":{"status":"UP","details":{"failureRate":"-1.0%","failureRateThreshold":"5
+[SEC] Sans jeton -> HTTP 401 | {"error":"Token JWT manquant"}
+[SEC] Jeton falsifié -> HTTP 401 | {"error":"Token JWT invalide ou expiré"}
+[SEC] Jeton expiré -> HTTP 401 | {"error":"Token JWT invalide ou expiré"}
+[AUTH] Login OPERATOR -> HTTP 200
+[SEC] OPERATOR sur DELETE -> HTTP 403 | {"error":"Rôle ADMIN requis pour cette opération"}
+[SEC] OPERATOR avec jeton valide -> HTTP 200
+
+=== SCÉNARIO E2E COMPLET (5 VRAIES FENÊTRES FORDA) ===
+[E2E] Création machine -> HTTP 201 | {"id":1,"code":"FORD-E2E-01","name":"Moteur FordA E2E","location":"Atelier SmartAI","status":"ACTIVE","createdAt":"2026-12-04T12:15:46.955102706Z"}
+[E2E] Fenêtre #0 (true=0) -> ingest=201 (59.47ms) | analyze=200 (318.51ms) label=class 0 (label -1) p=1e-06 alert=False
+[E2E] Fenêtre #1 (true=0) -> ingest=201 (18.54ms) | analyze=200 (24.97ms) label=class 0 (label -1) p=0.0 alert=False
+[E2E] Fenêtre #2 (true=0) -> ingest=201 (35.63ms) | analyze=200 (37.44ms) label=class 0 (label -1) p=0.168408 alert=False
+[E2E] Fenêtre #3 (true=0) -> ingest=201 (21.91ms) | analyze=200 (45.55ms) label=class 0 (label -1) p=0.04548 alert=False
+[E2E] Fenêtre #4 (true=0) -> ingest=201 (30.45ms) | analyze=200 (22.47ms) label=class 0 (label -1) p=0.00888 alert=False
+[E2E] Historique -> HTTP 200 | nb_records=5

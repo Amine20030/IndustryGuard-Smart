@@ -1,0 +1,6 @@
+model,mode,best_hp,val_macro_f1,test_accuracy,test_precision,test_recall,test_macro_f1,test_auc,train_s,infer_ms_sample
+LogReg[v1],fast_1seed,{'C': 1.0},0.6432,0.6455,0.6479,0.647,0.6452,0.7162,0.009,0.0004
+LogReg[v3],fast_1seed,{'C': 1.0},0.918,0.9394,0.9393,0.9394,0.9393,0.9829,0.014,0.0004
+RandomForest[v3],fast_1seed,"{'n_estimators': 100, 'min_samples_leaf': 1}",0.9333,0.9409,0.9408,0.941,0.9409,0.9774,0.536,0.0104
+CNN1D,fast_1seed,"{'dropout': 0.3, 'epochs': 6}",0.9278,0.922,0.9219,0.9223,0.9219,0.9777,7.243,0.2037
+TCN,fast_1seed,"{'dropout': 0.1, 'epochs': 6}",0.9182,0.928,0.9296,0.9292,0.928,0.9816,34.704,0.5788

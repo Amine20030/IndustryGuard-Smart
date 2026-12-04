@@ -1,0 +1,8 @@
+variant,f1_mean,f1_sd,n_seeds,epochs,device
+"TCN (complet: dil+res, k=7)",0.9502,0.0076,3,10,CPU
+"TCN (sans dilatation, d=1)",0.9327,0.0057,3,10,CPU
+TCN (sans résiduel),0.9451,0.0111,3,10,CPU
+TCN (noyau court k=5),0.9492,0.0019,3,10,CPU
+"CNN1D (complet: 3 blocs, k=11)",0.9055,0.0018,3,10,CPU
+"CNN1D (2 blocs, k=11)",0.9255,0.0148,3,10,CPU
+"CNN1D (3 blocs, k=5)",0.8871,0.0078,3,10,CPU

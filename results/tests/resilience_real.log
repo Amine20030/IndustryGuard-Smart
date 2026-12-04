@@ -1,0 +1,66 @@
+=== ÉTAPE 7 : RÉSILIENCE RÉELLE RESILIENCE4J (STOP/START CONTENEUR AI) ===
+[1. NOMINAL] HTTP 200 (46.04 ms) | {"recordId":"adf40c3d-e154-4d77-904a-4e9105d55b38","machineCode":"FORD-RES-01","modelUsed":"logreg_v3","label":"class 0 (label -1)","probability":1.0E-6,"latencyMs":1.88,"degraded":false,"alertTriggered":false,"alertId":null}
+[1. CB AVANT PANNE] {"circuitBreakers":{"aiInference":{"failureRate":"0.0%","slowCallRate":"0.0%","failureRateThreshold":"50.0%","slowCallRateThreshold":"100.0%","bufferedCalls":5,"failedCalls":0,"slowCalls":0,"slowFailedCalls":0,"notPermittedCalls":0,"state":"CLOSED"}}}
+
+[2. ARRÊT RÉEL] docker compose stop ai-inference-service
+  Appel #1 pendant panne -> HTTP 200 (2039.66 ms) | label=DEGRADED_AI_UNAVAILABLE degraded=True alert=True
+  Appel #2 pendant panne -> HTTP 200 (2034.23 ms) | label=DEGRADED_AI_UNAVAILABLE degraded=True alert=True
+  Appel #3 pendant panne -> HTTP 200 (2023.41 ms) | label=DEGRADED_AI_UNAVAILABLE degraded=True alert=True
+  Appel #4 pendant panne -> HTTP 200 (36.21 ms) | label=DEGRADED_AI_UNAVAILABLE degraded=True alert=True
+  Appel #5 pendant panne -> HTTP 200 (31.0 ms) | label=DEGRADED_AI_UNAVAILABLE degraded=True alert=True
+  Appel #6 pendant panne -> HTTP 200 (28.29 ms) | label=DEGRADED_AI_UNAVAILABLE degraded=True alert=True
+  Appel #7 pendant panne -> HTTP 200 (17.36 ms) | label=DEGRADED_AI_UNAVAILABLE degraded=True alert=True
+  Appel #8 pendant panne -> HTTP 200 (27.57 ms) | label=DEGRADED_AI_UNAVAILABLE degraded=True alert=True
+
+[3. CB PENDANT PANNE] {"circuitBreakers":{"aiInference":{"failureRate":"60.0%","slowCallRate":"0.0%","failureRateThreshold":"50.0%","slowCallRateThreshold":"100.0%","bufferedCalls":5,"failedCalls":3,"slowCalls":0,"slowFailedCalls":0,"notPermittedCalls":5,"state":"OPEN"}}}
+[3. HEALTH PENDANT PANNE] {"status":"UP","components":{"circuitBreakers":{"status":"UNKNOWN","details":{"aiInference":{"status":"CIRCUIT_OPEN","details":{"failureRate":"60.0%","failureRateThreshold":"50.0%","slowCallRate":"0.0%","slowCallRateThreshold":"100.0%","bufferedCalls":5,"slowCalls":0,"slowFailedCalls":0,"failedCalls":3,"notPermittedCalls":5,"state":"OPEN"}}}},"db":{"status":"UP","details":{"database":"PostgreSQL",
+
+[3. LOGS MONITORING-SERVICE (RETRIES & FALLBACK)]
+ig-monitoring-service  | 2026-12-04T12:12:27.781Z  INFO 1 --- [monitoring-service] [           main] c.i.m.MonitoringServiceApplication       : Starting MonitoringServiceApplication v1.0.0 using Java 21.0.13.1 with PID 1 (/app/app.jar started by appuser in /app)
+ig-monitoring-service  | 2026-12-04T12:12:27.783Z  INFO 1 --- [monitoring-service] [           main] c.i.m.MonitoringServiceApplication       : No active profile set, falling back to 1 default profile: "default"
+ig-monitoring-service  | 2026-12-04T12:12:29.397Z  INFO 1 --- [monitoring-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+ig-monitoring-service  | 2026-12-04T12:12:29.473Z  INFO 1 --- [monitoring-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 60 ms. Found 2 JPA repository interfaces.
+ig-monitoring-service  | 2026-12-04T12:12:31.432Z  INFO 1 --- [monitoring-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8082 (http)
+ig-monitoring-service  | 2026-12-04T12:12:31.468Z  INFO 1 --- [monitoring-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+ig-monitoring-service  | 2026-12-04T12:12:31.469Z  INFO 1 --- [monitoring-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.34]
+ig-monitoring-service  | 2026-12-04T12:12:31.559Z  INFO 1 --- [monitoring-service] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+ig-monitoring-service  | 2026-12-04T12:12:31.561Z  INFO 1 --- [monitoring-service] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 3719 ms
+ig-monitoring-service  | 2026-12-04T12:12:32.408Z  INFO 1 --- [monitoring-service] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+ig-monitoring-service  | 2026-12-04T12:12:32.538Z  INFO 1 --- [monitoring-service] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.5.Final
+ig-monitoring-service  | 2026-12-04T12:12:32.576Z  INFO 1 --- [monitoring-service] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+ig-monitoring-service  | 2026-12-04T12:12:32.843Z  INFO 1 --- [monitoring-service] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+ig-monitoring-service  | 2026-12-04T12:12:32.872Z  INFO 1 --- [monitoring-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+ig-monitoring-service  | 2026-12-04T12:12:33.128Z  INFO 1 --- [monitoring-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@a251135
+ig-monitoring-service  | 2026-12-04T12:12:33.130Z  INFO 1 --- [monitoring-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+ig-monitoring-service  | 2026-12-04T12:12:33.232Z  INFO 1 --- [monitoring-service] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+ig-monitoring-service  | 	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+ig-monitoring-service  | 	Database driver: undefined/unknown
+ig-monitoring-service  | 	Database version: 16.16
+ig-monitoring-service  | 	Autocommit mode: undefined/unknown
+ig-monitoring-service  | 	Isolation level: undefined/unknown
+ig-monitoring-service  | 	Minimum pool size: undefined/unknown
+ig-monitoring-service  | 	Maximum pool size: undefined/unknown
+ig-monitoring-service  | 2026-12-04T12:12:34.256Z  INFO 1 --- [monitoring-service] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+ig-monitoring-service  | 2026-12-04T12:12:34.335Z  INFO 1 --- [monitoring-service] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+ig-monitoring-service  | 2026-12-04T12:12:37.076Z  INFO 1 --- [monitoring-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 4 endpoints beneath base path '/actuator'
+ig-monitoring-service  | 2026-12-04T12:12:37.166Z  INFO 1 --- [monitoring-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8082 (http) with context path '/'
+ig-monitoring-service  | 2026-12-04T12:12:37.180Z  INFO 1 --- [monitoring-service] [           main] c.i.m.MonitoringServiceApplication       : Started MonitoringServiceApplication in 9.918 seconds (process running for 10.718)
+ig-monitoring-service  | 2026-12-04T12:12:41.558Z  INFO 1 --- [monitoring-service] [nio-8082-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+ig-monitoring-service  | 2026-12-04T12:12:41.558Z  INFO 1 --- [monitoring-service] [nio-8082-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+ig-monitoring-service  | 2026-12-04T12:12:41.559Z  INFO 1 --- [monitoring-service] [nio-8082-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+ig-monitoring-service  | 2026-12-04T12:15:52.372Z  WARN 1 --- [monitoring-service] [nio-8082-exec-4] c.i.monitoring.client.AiInferenceClient  : Fallback Resilience4j activé (ResourceAccessException): I/O error on POST request for "http://ai-inference-service:8000/predict": Connect timed out
+ig-monitoring-service  | 2026-12-04T12:15:54.408Z  WARN 1 --- [monitoring-service] [nio-8082-exec-5] c.i.monitoring.client.AiInferenceClient  : Fallback Resilience4j activé (ResourceAccessException): I/O error on POST request for "http://ai-inference-service:8000/predict": Connect timed out
+ig-monitoring-service  | 2026-12-04T12:15:56.433Z  WARN 1 --- [monitoring-service] [nio-8082-exec-6] c.i.monitoring.client.AiInferenceClient  : Fallback Resilience4j activé (ResourceAccessException): I/O error on POST request for "http://ai-inference-service:8000/predict": Connect timed out
+ig-monitoring-service  | 2026-12-04T12:15:56.471Z  WARN 1 --- [monitoring-service] [nio-8082-exec-7] c.i.monitoring.client.AiInferenceClient  : Fallback Resilience4j activé (CallNotPermittedException): CircuitBreaker 'aiInference' is OPEN and does not permit further calls
+ig-monitoring-service  | 2026-12-04T12:15:56.502Z  WARN 1 --- [monitoring-service] [nio-8082-exec-8] c.i.monitoring.client.AiInferenceClient  : Fallback Resilience4j activé (CallNotPermittedException): CircuitBreaker 'aiInference' is OPEN and does not permit further calls
+ig-monitoring-service  | 2026-12-04T12:15:56.531Z  WARN 1 --- [monitoring-service] [nio-8082-exec-9] c.i.monitoring.client.AiInferenceClient  : Fallback Resilience4j activé (CallNotPermittedException): CircuitBreaker 'aiInference' is OPEN and does not permit further calls
+ig-monitoring-service  | 2026-12-04T12:15:56.550Z  WARN 1 --- [monitoring-service] [io-8082-exec-10] c.i.monitoring.client.AiInferenceClient  : Fallback Resilience4j activé (CallNotPermittedException): CircuitBreaker 'aiInference' is OPEN and does not permit further calls
+ig-monitoring-service  | 2026-12-04T12:15:56.578Z  WARN 1 --- [monitoring-service] [nio-8082-exec-1] c.i.monitoring.client.AiInferenceClient  : Fallback Resilience4j activé (CallNotPermittedException): CircuitBreaker 'aiInference' is OPEN and does not permit further calls
+
+
+[4. REDÉMARRAGE RÉEL] docker compose start ai-inference-service + attente 17s (waitDurationInOpenState=15s)
+  Appel reprise #1 -> HTTP 200 (41.34 ms) | label=class 0 (label -1) degraded=False
+  Appel reprise #2 -> HTTP 200 (39.01 ms) | label=class 0 (label -1) degraded=False
+  Appel reprise #3 -> HTTP 200 (44.03 ms) | label=class 0 (label -1) degraded=False
+
+[4. CB APRÈS REPRISE (CLOSED)] {"circuitBreakers":{"aiInference":{"failureRate":"-1.0%","slowCallRate":"-1.0%","failureRateThreshold":"50.0%","slowCallRateThreshold":"100.0%","bufferedCalls":1,"failedCalls":0,"slowCalls":0,"slowFailedCalls":0,"notPermittedCalls":0,"state":"CLOSED"}}}

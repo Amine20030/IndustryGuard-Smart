@@ -1,0 +1,137 @@
+{
+  "machine": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+  "cuda_available": false,
+  "v1_to_v3_gain_macro_f1_points": 24.62,
+  "logreg_v1_f1": 0.6939,
+  "logreg_v3_f1": 0.9401,
+  "cnn1d_vs_tcn": {
+    "cnn1d_f1": 0.9366,
+    "cnn1d_sd": 0.0019,
+    "tcn_f1": 0.9398,
+    "tcn_sd": 0.0021,
+    "cnn1d_params": 91457,
+    "tcn_params": 27553,
+    "cnn1d_receptive_field": 31,
+    "tcn_receptive_field": 3061,
+    "cnn1d_train_s": 119.42,
+    "tcn_train_s": 482.81
+  },
+  "compute_ratios": {
+    "train_time_cnn_over_logreg_v3": 6764.6,
+    "train_time_tcn_over_logreg_v3": 27348.1,
+    "infer_p50_tcn_over_logreg_v3_e2e": 2.14,
+    "infer_p50_cnn_over_logreg_v3_e2e": 0.52
+  },
+  "tost_forda": [
+    {
+      "a": "CNN1D",
+      "b": "TCN",
+      "delta": -0.005284585613341774,
+      "lo": -0.014500625062135952,
+      "hi": 0.0038157564439058153,
+      "p_value": 0.3576,
+      "n": 10000,
+      "margin": 0.01,
+      "verdict": "inconclusive"
+    },
+    {
+      "a": "CNN1D",
+      "b": "TCN",
+      "delta": -0.005284585613341774,
+      "lo": -0.014500625062135952,
+      "hi": 0.0038157564439058153,
+      "p_value": 0.3576,
+      "n": 10000,
+      "margin": 0.02,
+      "verdict": "equivalent"
+    },
+    {
+      "a": "LogReg[v3]",
+      "b": "RF[v3]",
+      "delta": 0.001452987941707602,
+      "lo": -0.006065749220146521,
+      "hi": 0.009102326625098384,
+      "p_value": 0.7326,
+      "n": 10000,
+      "margin": 0.01,
+      "verdict": "equivalent"
+    },
+    {
+      "a": "LogReg[v3]",
+      "b": "RF[v3]",
+      "delta": 0.001452987941707602,
+      "lo": -0.006065749220146521,
+      "hi": 0.009102326625098384,
+      "p_value": 0.7326,
+      "n": 10000,
+      "margin": 0.02,
+      "verdict": "equivalent"
+    },
+    {
+      "a": "LogReg[v3]",
+      "b": "CNN1D",
+      "delta": 0.0038405318265494572,
+      "lo": -0.006744851859278811,
+      "hi": 0.014421356193257679,
+      "p_value": 0.5212,
+      "n": 10000,
+      "margin": 0.01,
+      "verdict": "inconclusive"
+    },
+    {
+      "a": "LogReg[v3]",
+      "b": "CNN1D",
+      "delta": 0.0038405318265494572,
+      "lo": -0.006744851859278811,
+      "hi": 0.014421356193257679,
+      "p_value": 0.5212,
+      "n": 10000,
+      "margin": 0.02,
+      "verdict": "equivalent"
+    },
+    {
+      "a": "RF[v3]",
+      "b": "CNN1D",
+      "delta": 0.0023875438848418545,
+      "lo": -0.008286342550641607,
+      "hi": 0.01291004292245232,
+      "p_value": 0.669,
+      "n": 10000,
+      "margin": 0.01,
+      "verdict": "inconclusive"
+    },
+    {
+      "a": "RF[v3]",
+      "b": "CNN1D",
+      "delta": 0.0023875438848418545,
+      "lo": -0.008286342550641607,
+      "hi": 0.01291004292245232,
+      "p_value": 0.669,
+      "n": 10000,
+      "margin": 0.02,
+      "verdict": "equivalent"
+    },
+    {
+      "a": "LogReg[v3]",
+      "b": "Inception1D",
+      "delta": -0.012103113755305131,
+      "lo": -0.02123277003001245,
+      "hi": -0.0030138089980580205,
+      "p_value": 0.0332,
+      "n": 10000,
+      "margin": 0.01,
+      "verdict": "inconclusive"
+    },
+    {
+      "a": "LogReg[v3]",
+      "b": "Inception1D",
+      "delta": -0.012103113755305131,
+      "lo": -0.02123277003001245,
+      "hi": -0.0030138089980580205,
+      "p_value": 0.0332,
+      "n": 10000,
+      "margin": 0.02,
+      "verdict": "inconclusive"
+    }
+  ]
+}

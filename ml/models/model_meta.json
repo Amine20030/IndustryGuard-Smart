@@ -1,0 +1,35 @@
+{
+  "project": "IndustryGuard Smart (SAI-5)",
+  "dataset": "FordA (UCR official split 3601/1320)",
+  "input_length": 500,
+  "labels": {
+    "0": "class 0 (label -1)",
+    "1": "class 1 (label +1)"
+  },
+  "default_model": "logreg_v3",
+  "threshold": 0.5,
+  "models": {
+    "logreg_v3": {
+      "file": "logreg_v3.joblib",
+      "sha256": "e2938136e51d682bb3e0bc62956232bc2b25482c3374448a67ea28386f5b38b2",
+      "test_f1_macro": 0.9401,
+      "test_roc_auc": 0.9829,
+      "parity_max_abs_diff": 0.0,
+      "feature_spec": "feature_design.json"
+    },
+    "cnn1d": {
+      "file": "cnn1d_scripted.pt",
+      "sha256": "b4b0d9b59361163ceab984c6163aa76db1a5c16b6e2e0e6299e0bc0ad0c642fb",
+      "params": {
+        "n_filters": 64,
+        "n_blocks": 3,
+        "kernel_size": 11,
+        "dropout": 0.3,
+        "lr": 0.001
+      },
+      "test_f1_macro_5seeds": 0.9366,
+      "test_roc_auc_5seeds": 0.9829,
+      "parity_max_abs_diff": 0.0
+    }
+  }
+}

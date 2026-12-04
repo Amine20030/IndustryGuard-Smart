@@ -1,0 +1,54 @@
+{
+  "LogReg[v3]": {
+    "tn": 639,
+    "fp": 42,
+    "fn": 37,
+    "tp": 602
+  },
+  "CNN1D": {
+    "tn": 633,
+    "fp": 48,
+    "fn": 37,
+    "tp": 602
+  },
+  "TCN": {
+    "tn": 648,
+    "fp": 33,
+    "fn": 32,
+    "tp": 607
+  },
+  "logreg_v3_top8_features": [
+    {
+      "feature": "band_5",
+      "abs_coef": 2.5371
+    },
+    {
+      "feature": "band_14",
+      "abs_coef": 2.4921
+    },
+    {
+      "feature": "band_12",
+      "abs_coef": 2.3003
+    },
+    {
+      "feature": "band_6",
+      "abs_coef": 2.2078
+    },
+    {
+      "feature": "band_11",
+      "abs_coef": 1.8265
+    },
+    {
+      "feature": "std_d",
+      "abs_coef": 1.58
+    },
+    {
+      "feature": "band_15",
+      "abs_coef": 1.5063
+    },
+    {
+      "feature": "band_13",
+      "abs_coef": 1.1291
+    }
+  ]
+}
