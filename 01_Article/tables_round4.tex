@@ -1,0 +1,234 @@
+\begin{table*}[t]
+\centering
+\caption{FordA: test macro-F1 (mean $\pm$ sd) with the combined seed+test interval, AUC, training time per run, and seed count.}
+\label{tab:forda}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & Macro-F1 & 95\% interval & AUC & Train (s) & Seeds \\
+\midrule
+InceptionTime & 0.9518 $\pm$ 0.0025 & [0.9386, 0.9636] & 0.9904 & 479.0 & 5 \\
+MiniRocket & 0.9484 $\pm$ 0.0027 & [0.9348, 0.9606] & 0.9482 & -- & 5 \\
+LogReg (v3) & 0.9401 $\pm$ 0.0000 & [0.9271, 0.9529] & 0.9829 & 0.0 & 5 \\
+TCN & 0.9398 $\pm$ 0.0021 & [0.9258, 0.9529] & 0.9851 & 482.8 & 5 \\
+SVM (v3) & 0.9394 $\pm$ 0.0000 & [0.9258, 0.9521] & 0.9848 & 0.4 & 5 \\
+XGBoost (v3) & 0.9394 $\pm$ 0.0000 & [0.9258, 0.9521] & 0.9822 & 0.4 & 5 \\
+RF (v3) & 0.9380 $\pm$ 0.0015 & [0.9242, 0.9508] & 0.9787 & 1.6 & 5 \\
+ROCKET & 0.9379 $\pm$ 0.0044 & [0.9220, 0.9528] & 0.9378 & -- & 5 \\
+MLP (v3) & 0.9378 $\pm$ 0.0022 & [0.9235, 0.9513] & 0.9814 & 0.3 & 5 \\
+1D CNN & 0.9366 $\pm$ 0.0019 & [0.9227, 0.9492] & 0.9829 & 119.4 & 5 \\
+ResNet1D & 0.9196 $\pm$ 0.0042 & [0.9027, 0.9355] & 0.9779 & 492.1 & 5 \\
+GRU & 0.8215 $\pm$ 0.1410 & [0.5560, 0.9184] & 0.8892 & 55.0 & 5 \\
+XGBoost (v1) & 0.7659 $\pm$ 0.0000 & [0.7430, 0.7879] & 0.8614 & 1.0 & 5 \\
+RF (v1) & 0.7607 $\pm$ 0.0041 & [0.7368, 0.7848] & 0.8601 & 1.1 & 5 \\
+SVM (v1) & 0.7454 $\pm$ 0.0004 & [0.7214, 0.7686] & 0.8342 & 1.2 & 5 \\
+MLP (v1) & 0.7269 $\pm$ 0.0171 & [0.6916, 0.7662] & 0.8144 & 0.3 & 5 \\
+LogReg (v1) & 0.6939 $\pm$ 0.0000 & [0.6688, 0.7185] & 0.7815 & 0.0 & 5 \\
+LSTM & 0.5775 $\pm$ 0.1200 & [0.4448, 0.7756] & 0.6319 & 23.7 & 5 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{CWRU: test macro-F1 (mean $\pm$ sd) with the combined seed+test interval, AUC, training time per run, and seed count.}
+\label{tab:cwru}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & Macro-F1 & 95\% interval & AUC & Train (s) & Seeds \\
+\midrule
+LogReg (v3) & 0.9974 $\pm$ 0.0000 & [0.9948, 0.9995] & 1.0000 & 0.1 & 5 \\
+1D CNN & 0.9964 $\pm$ 0.0059 & [0.9828, 1.0000] & 1.0000 & 231.7 & 5 \\
+XGBoost (v3) & 0.9958 $\pm$ 0.0000 & [0.9926, 0.9984] & 1.0000 & 4.2 & 5 \\
+MiniRocket & 0.9863 $\pm$ 0.0130 & [0.9586, 0.9974] & 0.9909 & -- & 5 \\
+RF (v3) & 0.9795 $\pm$ 0.0123 & [0.9576, 0.9942] & 1.0000 & 1.8 & 5 \\
+ROCKET & 0.8321 $\pm$ 0.1564 & [0.5750, 0.9755] & 0.9009 & -- & 5 \\
+TCN & 0.8025 $\pm$ 0.1183 & [0.6722, 0.9640] & 0.9927 & 1112.8 & 5 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Paderborn: test macro-F1 (mean $\pm$ sd) with the combined seed+test interval, AUC, training time per run, and seed count.}
+\label{tab:paderborn}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & Macro-F1 & 95\% interval & AUC & Train (s) & Seeds \\
+\midrule
+ROCKET & 0.2146 $\pm$ 0.0129 & [0.1847, 0.2450] & 0.4032 & -- & 5 \\
+MiniRocket & 0.1674 $\pm$ 0.0083 & [0.1426, 0.1934] & 0.3836 & -- & 5 \\
+TCN & 0.1145 $\pm$ 0.0039 & [0.1002, 0.1288] & 0.3770 & 681.5 & 5 \\
+1D CNN & 0.0891 $\pm$ 0.0961 & [0.0233, 0.2719] & 0.2839 & 99.2 & 5 \\
+RF (v3) & 0.0581 $\pm$ 0.0018 & [0.0464, 0.0703] & 0.2858 & 2.0 & 5 \\
+LogReg (v3) & 0.0567 $\pm$ 0.0000 & [0.0453, 0.0687] & 0.3295 & 0.3 & 5 \\
+XGBoost (v3) & 0.0547 $\pm$ 0.0000 & [0.0432, 0.0665] & 0.2840 & 7.5 & 5 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{TOST equivalence tests (paired bootstrap, 90\% interval of the difference). Equivalent when the interval lies inside $(-\delta,+\delta)$.}
+\label{tab:tost}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Dataset & Pair & $\delta$ & $\Delta$ & 90\% CI & Verdict \\
+\midrule
+FordA & 1D CNN vs TCN & 0.01 & -0.0053 & [-0.0145, +0.0038] & inconclusive \\
+FordA & 1D CNN vs TCN & 0.02 & -0.0053 & [-0.0145, +0.0038] & equivalent \\
+FordA & LogReg (v3) vs RF (v3) & 0.01 & +0.0015 & [-0.0061, +0.0091] & equivalent \\
+FordA & LogReg (v3) vs RF (v3) & 0.02 & +0.0015 & [-0.0061, +0.0091] & equivalent \\
+FordA & LogReg (v3) vs 1D CNN & 0.01 & +0.0038 & [-0.0067, +0.0144] & inconclusive \\
+FordA & LogReg (v3) vs 1D CNN & 0.02 & +0.0038 & [-0.0067, +0.0144] & equivalent \\
+FordA & RF (v3) vs 1D CNN & 0.01 & +0.0024 & [-0.0083, +0.0129] & inconclusive \\
+FordA & RF (v3) vs 1D CNN & 0.02 & +0.0024 & [-0.0083, +0.0129] & equivalent \\
+FordA & LogReg (v3) vs InceptionTime & 0.01 & -0.0121 & [-0.0212, -0.0030] & inconclusive \\
+FordA & LogReg (v3) vs InceptionTime & 0.02 & -0.0121 & [-0.0212, -0.0030] & inconclusive \\
+CWRU & 1D CNN vs TCN & 0.01 & +0.2333 & [+0.2195, +0.2468] & not equivalent \\
+CWRU & 1D CNN vs TCN & 0.02 & +0.2333 & [+0.2195, +0.2468] & not equivalent \\
+CWRU & LogReg (v3) vs RF (v3) & 0.01 & +0.0345 & [+0.0273, +0.0420] & not equivalent \\
+CWRU & LogReg (v3) vs RF (v3) & 0.02 & +0.0345 & [+0.0273, +0.0420] & not equivalent \\
+CWRU & LogReg (v3) vs 1D CNN & 0.01 & -0.0021 & [-0.0043, +0.0000] & equivalent \\
+CWRU & LogReg (v3) vs 1D CNN & 0.02 & -0.0021 & [-0.0043, +0.0000] & equivalent \\
+CWRU & RF (v3) vs 1D CNN & 0.01 & -0.0367 & [-0.0438, -0.0297] & not equivalent \\
+CWRU & RF (v3) vs 1D CNN & 0.02 & -0.0367 & [-0.0438, -0.0297] & not equivalent \\
+Paderborn & 1D CNN vs TCN & 0.01 & -0.0460 & [-0.0584, -0.0335] & not equivalent \\
+Paderborn & 1D CNN vs TCN & 0.02 & -0.0460 & [-0.0584, -0.0335] & not equivalent \\
+Paderborn & LogReg (v3) vs RF (v3) & 0.01 & -0.0016 & [-0.0102, +0.0072] & inconclusive \\
+Paderborn & LogReg (v3) vs RF (v3) & 0.02 & -0.0016 & [-0.0102, +0.0072] & equivalent \\
+Paderborn & LogReg (v3) vs 1D CNN & 0.01 & -0.0088 & [-0.0201, +0.0025] & inconclusive \\
+Paderborn & LogReg (v3) vs 1D CNN & 0.02 & -0.0088 & [-0.0201, +0.0025] & inconclusive \\
+Paderborn & RF (v3) vs 1D CNN & 0.01 & -0.0072 & [-0.0174, +0.0030] & inconclusive \\
+Paderborn & RF (v3) vs 1D CNN & 0.02 & -0.0072 & [-0.0174, +0.0030] & equivalent \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Calibration before and after the best validation-fitted calibrator (temperature, Platt, or isotonic).}
+\label{tab:calibration}
+\small
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Dataset & Model & NLL raw & ECE raw & NLL cal. & ECE cal. & Calibrator \\
+\midrule
+FordA & 1D CNN & 0.168 & 0.018 & 0.166 & 0.010 & platt \\
+FordA & GRU & 0.668 & 0.043 & 0.659 & 0.052 & platt \\
+FordA & InceptionTime & 0.124 & 0.018 & 0.121 & 0.008 & temperature \\
+FordA & LSTM & 0.694 & 0.033 & 0.693 & 0.005 & platt \\
+FordA & LogReg (v1) & 0.561 & 0.028 & 0.560 & 0.018 & platt \\
+FordA & LogReg (v3) & 0.170 & 0.011 & 0.170 & 0.011 & temperature \\
+FordA & MLP (v1) & 0.485 & 0.026 & 0.484 & 0.029 & temperature \\
+FordA & MLP (v3) & 0.173 & 0.013 & 0.171 & 0.008 & platt \\
+FordA & RF (v1) & 0.454 & 0.017 & 0.449 & 0.014 & isotonic \\
+FordA & RF (v3) & 0.207 & 0.063 & 0.185 & 0.020 & temperature \\
+FordA & ResNet1D & 0.188 & 0.015 & 0.188 & 0.015 & temperature \\
+FordA & SVM (v1) & 0.500 & 0.023 & 0.500 & 0.020 & temperature \\
+FordA & SVM (v3) & 0.162 & 0.011 & 0.162 & 0.009 & temperature \\
+FordA & TCN & 0.153 & 0.017 & 0.151 & 0.009 & platt \\
+FordA & XGBoost (v1) & 0.483 & 0.071 & 0.452 & 0.012 & temperature \\
+FordA & XGBoost (v3) & 0.168 & 0.015 & 0.168 & 0.013 & temperature \\
+CWRU & 1D CNN & 0.036 & 0.033 & 0.017 & 0.015 & isotonic \\
+CWRU & LogReg (v3) & 0.036 & 0.031 & 0.004 & 0.002 & isotonic \\
+CWRU & RF (v3) & 0.283 & 0.178 & 0.143 & 0.077 & temperature \\
+CWRU & TCN & 0.936 & 0.182 & 0.936 & 0.182 & temperature \\
+CWRU & XGBoost (v3) & 0.029 & 0.019 & 0.029 & 0.019 & temperature \\
+Paderborn & 1D CNN & 2.023 & 0.547 & 1.464 & 0.431 & temperature \\
+Paderborn & LogReg (v3) & 7.797 & 0.859 & 4.033 & 0.785 & temperature \\
+Paderborn & RF (v3) & 3.339 & 0.707 & 2.028 & 0.556 & temperature \\
+Paderborn & TCN & 6.104 & 0.756 & 3.891 & 0.694 & temperature \\
+Paderborn & XGBoost (v3) & 4.999 & 0.858 & 2.687 & 0.741 & temperature \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Cross-dataset test macro-F1 and descriptive average rank (three datasets are too few for Friedman/Nemenyi).}
+\label{tab:cross}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & FordA & CWRU & Paderborn & Avg rank \\
+\midrule
+InceptionTime & 0.9518 & -- & -- & 1.0 \\
+MiniRocket & 0.9484 & 0.9863 & 0.1674 & 2.7 \\
+LogReg (v3) & 0.9401 & 0.9974 & 0.0567 & 3.3 \\
+TCN & 0.9398 & 0.8025 & 0.1145 & 4.7 \\
+ROCKET & 0.9379 & 0.8321 & 0.2146 & 5.0 \\
+SVM (v3) & 0.9394 & -- & -- & 5.0 \\
+1D CNN & 0.9366 & 0.9964 & 0.0891 & 5.3 \\
+XGBoost (v3) & 0.9394 & 0.9958 & 0.0547 & 5.3 \\
+RF (v3) & 0.9380 & 0.9795 & 0.0581 & 5.7 \\
+MLP (v3) & 0.9378 & -- & -- & 9.0 \\
+ResNet1D & 0.9196 & -- & -- & 11.0 \\
+GRU & 0.8215 & -- & -- & 12.0 \\
+XGBoost (v1) & 0.7659 & -- & -- & 13.0 \\
+RF (v1) & 0.7607 & -- & -- & 14.0 \\
+SVM (v1) & 0.7454 & -- & -- & 15.0 \\
+MLP (v1) & 0.7269 & -- & -- & 16.0 \\
+LogReg (v1) & 0.6939 & -- & -- & 17.0 \\
+LSTM & 0.5775 & -- & -- & 18.0 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{FordA: thresholds chosen on validation only and applied to the test set, with the resulting false negatives and false positives.}
+\label{tab:thresholds}
+\footnotesize
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Model & Rule & Threshold & FN & FP \\
+\midrule
+1D CNN & recall\_0.95 & 0.330 & 27 & 54 \\
+1D CNN & cost\_1\_1 & 0.440 & 43 & 43 \\
+1D CNN & cost\_5\_1 & 0.230 & 14 & 83 \\
+1D CNN & cost\_10\_1 & 0.160 & 7 & 108 \\
+InceptionTime & recall\_0.95 & 0.338 & 17 & 43 \\
+InceptionTime & cost\_1\_1 & 0.490 & 32 & 33 \\
+InceptionTime & cost\_5\_1 & 0.110 & 5 & 105 \\
+InceptionTime & cost\_10\_1 & 0.110 & 5 & 105 \\
+LogReg (v3) & recall\_0.95 & 0.390 & 27 & 60 \\
+LogReg (v3) & cost\_1\_1 & 0.330 & 25 & 68 \\
+LogReg (v3) & cost\_5\_1 & 0.250 & 19 & 82 \\
+LogReg (v3) & cost\_10\_1 & 0.250 & 19 & 82 \\
+RF (v3) & recall\_0.95 & 0.400 & 27 & 72 \\
+RF (v3) & cost\_1\_1 & 0.510 & 41 & 40 \\
+RF (v3) & cost\_5\_1 & 0.220 & 11 & 167 \\
+RF (v3) & cost\_10\_1 & 0.190 & 11 & 192 \\
+TCN & recall\_0.95 & 0.202 & 20 & 66 \\
+TCN & cost\_1\_1 & 0.350 & 27 & 42 \\
+TCN & cost\_5\_1 & 0.060 & 5 & 135 \\
+TCN & cost\_10\_1 & 0.060 & 5 & 135 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{End-to-end latency in milliseconds (preprocessing included) for the in-process path and the FastAPI service.}
+\label{tab:latency}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Model & Path & Batch & p50 & p95 & p99 \\
+\midrule
+1D CNN & in-process & 1 & 0.63 & 0.78 & 0.85 \\
+1D CNN & in-process & 128 & 48.00 & 52.46 & 53.51 \\
+TCN & in-process & 1 & 3.38 & 3.60 & 4.08 \\
+TCN & in-process & 128 & 55.37 & 60.07 & 61.42 \\
+LogReg (v3) & in-process (incl. features) & 1 & 1.34 & 1.82 & 1.92 \\
+1D CNN & cold start (load+init) & 1 & 2.58 & 2.58 & 2.58 \\
+1D CNN & HTTP concurrency 1 & 1 & 0.87 & 0.95 & 0.99 \\
+1D CNN & HTTP concurrency 4 & 1 & 2.37 & 4.25 & 5.26 \\
+1D CNN & HTTP concurrency 16 & 1 & 9.09 & 12.10 & 13.23 \\
+\bottomrule
+\end{tabular}
+\end{table*}

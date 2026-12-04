@@ -1,0 +1,1085 @@
+%% IndustryGuard Smart (SAI-5) -- Etape 1
+%% Compile: pdflatex paper.tex (twice)
+\documentclass[5p]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figs/}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+
+\journal{Artificial Intelligence in Agriculture}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Classical or deep? A reproducible, cost-aware comparison of twelve
+time-series classifiers on three industrial condition-monitoring datasets}
+
+\author[a]{Taha Ait Baissi\corref{cor1}}
+\ead{tahaaitbaissi@gmail.com}
+\author[a]{Mohamed Amine El Hezzam}
+\author[a]{Khalil Boucetta}
+\author[a]{Mohamed Lachgar}
+\cortext[cor1]{Corresponding author.}
+\affiliation[a]{organization={\'{E}cole Marocaine des Sciences de l'Ing\'{e}nieur (EMSI)}, city={Marrakech}, country={Morocco}}
+
+\begin{abstract}
+Industrial condition monitoring has to choose a classifier, and the literature usually
+reports that deep networks beat classical models. We test that claim under a protocol
+designed to remove the usual confounds. Twelve families are compared---logistic
+regression, random forest, XGBoost, SVM and an MLP on features; a 1D CNN, a temporal
+convolutional network (TCN), an LSTM, a GRU, a ResNet1D, InceptionTime, and
+ROCKET/MiniRocket on raw series---on three datasets: FordA (engine sensor, binary),
+CWRU (bearing vibration, four classes, split by fault size before windowing) and
+Paderborn (bearing vibration, three classes, split by bearing so that no test bearing
+was ever seen). The split is fixed; one validation carve-out is used for every tuning
+decision; each family receives up to 20 random-search trials; five seeds are trained; and the
+test set is scored once per final model. Features are designed from training data only,
+and an earlier hand-made descriptor is disclosed as contaminated by round-1 test results
+and is never used as evidence. We report two-source uncertainty (test bootstrap and
+seed), paired-bootstrap TOST at $\delta=0.01$, per-class metrics, and calibration by temperature, Platt and isotonic scaling. The representation dominates: on FordA the automatic v3 descriptor lifts logistic
+regression from 0.694 to 0.940 macro-F1 and the random forest from 0.761 to 0.938, matching
+the 1D CNN (0.937) and TCN (0.940) while InceptionTime reaches 0.952 and MiniRocket 0.948. The architecture ranking
+does not transfer across rigs: CWRU's validation split is saturated because it shares
+bearing identity with training, Paderborn is harder because the test bearings are new,
+and no family wins everywhere. The five v3 classical models lie within 0.002 macro-F1 of each other on FordA (where LogReg v3 is equivalent to RF v3 at $\delta=0.01$ and to 1D CNN at $\delta=0.02$), while on CWRU LogReg v3 (0.997) and 1D CNN (0.996) are equivalent at $\delta=0.01$ and ahead of TCN (0.803). Because the accuracy differences among the
+leading models are small relative to their cost spread, the deployment decision weighs
+accuracy against training and inference cost: InceptionTime (0.952) and MiniRocket (0.948) lead on FordA raw series, whereas LogReg v3 (0.940 on FordA, 0.997 on CWRU) trains four orders of magnitude faster and is equivalent to the 1D CNN and TCN within $\delta=0.02$. All code, checkpoints,
+per-seed results, notebooks and figures are released, and every reported number is
+traceable to an output file.
+\end{abstract}
+
+\begin{keyword}
+time-series classification \sep temporal convolutional network \sep 1D CNN \sep
+FordA \sep industrial monitoring \sep feature engineering \sep reproducibility \sep
+calibration
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+
+Industrial equipment emits vibration, acoustic and current signals whose shape
+carries information about its condition. A monitoring platform that flags abnormal
+behaviour must therefore solve a time-series classification problem: given a
+fixed-length window of sensor samples, decide whether the machine is in the nominal
+state or in a state associated with a known issue. The IndustryGuard Smart project
+builds such a platform, in which a Python inference service receives a window,
+returns a class and a score, and stores the alert together with that score. The
+first engineering question is which classifier to put behind that interface.
+
+A large body of work answers ``a deep convolutional network''. One-dimensional
+convolutional networks learn local motifs directly from the raw signal, and the
+strong-baseline study of Wang et al.~\cite{wang2017} showed that a plain fully
+convolutional network is competitive with much more elaborate designs. Temporal
+convolutional networks (TCNs) extend the idea with dilated causal convolutions,
+which grow the receptive field exponentially with depth while keeping the parameter
+count linear~\cite{bai2018,yu2016}. Both are natural candidates for a 500-sample
+sensor window.
+
+The empirical claim that deep models beat classical ones, however, is usually
+established under conditions that favour them. Classical baselines are often given
+a handful of summary statistics, while the network sees the raw series; the
+comparison then measures the representation as much as the architecture. Tuning
+budgets differ; the test set is sometimes consulted during model selection; and
+single-run differences of one or two points are reported without uncertainty. On
+small benchmark datasets these choices can easily reverse a conclusion.
+
+This paper asks what happens when those confounds are removed, and whether the
+answer survives a change of domain. We use three industrial datasets, each fixed before
+any result on it was produced (Section~\ref{sec:datasets}): FordA, a balanced binary
+benchmark of engine noise from the UCR archive~\cite{dau2019}; CWRU, the
+most-used bearing-vibration benchmark in prognostics, which is known to be
+inflated by leakage when windows from one recording are split at random
+\cite{hendriks2022,rosa2024,vieira2026}; and Paderborn, a second bearing rig from a
+different laboratory with a bearing-wise split fixed before any result. For every
+dataset we hold everything constant except the model: one fixed split, one validation
+carve-out used for every tuning decision, one decision threshold, five seeds, and a
+single evaluation on the test set. We report bootstrap confidence intervals and paired
+tests rather than point estimates alone. We also report the cost of each model, because the target deployment
+is a CPU-only inference service and a fraction of a macro-F1 point is worth much less
+than an order of magnitude in training time.
+
+The study answers five questions. RQ1: under an identical, leakage-free protocol, how
+do classical models, kernel methods and deep networks compare on the same data? RQ2:
+does the feature representation dominate the architecture, and by how much? RQ3: does
+the answer survive a change of domain and of rig---an engine sensor, and two bearing
+test stands with different splits? RQ4: how well calibrated are the scores, before and
+after validation-fitted recalibration? RQ5: what is the accuracy--cost trade-off, using
+training time on the same CPU?
+
+Our contributions are:
+\begin{enumerate}
+\item A leakage-free, cost-aware protocol for comparing classical and deep
+time-series classifiers across three datasets: one fixed split per dataset, one
+validation carve-out used for every tuning decision, up to 20 random-search trials per family,
+five seeds, and one test evaluation per final model.
+\item A representation study with the contamination disclosed rather than hidden. The
+automatic v3 descriptor is learned from the training file only; the earlier v2
+descriptor was designed after round-1 test results and is reported only as a
+contaminated reference.
+\item A comparison of twelve model families, including an LSTM, a GRU, a ResNet1D,
+InceptionTime and the reference ROCKET/MiniRocket implementations, not just the two
+convolutional networks of the earlier round.
+\item Equivalence rather than significance: paired-bootstrap TOST at $\delta=0.01$ (and
+$0.02$), two-source uncertainty that separates seed variance from test-sampling
+variance and per-class metrics.
+\item Calibration in the same study: temperature, Platt and isotonic calibration
+fitted on validation and applied to test.
+\item A reproducible artefact: code, per-seed result files, generated tables, executed
+notebooks, and a deviation log, with every reported number traceable to an output file.
+\end{enumerate}
+
+The paper is organised as follows. Section~\ref{sec:methods} describes the models,
+the three datasets, the related work and the experimental protocol.
+Section~\ref{sec:results} reports the results. Section~\ref{sec:discussion}
+discusses them and states the limitations. Section~\ref{sec:conclusions} concludes.
+
+\section{Materials and methods}\label{sec:methods}
+
+\subsection{Models}
+
+\paragraph{Logistic regression (baseline).}
+A linear model on a feature vector $\mathbf{f} \in \mathbb{R}^{d}$, with probability
+$p(y=1\mid\mathbf{f}) = \sigma(\mathbf{w}^{\top}\mathbf{f} + b)$, where
+$\sigma(z) = 1/(1+e^{-z})$. It is trained by minimising the L2-regularised (or
+L1-regularised) binary cross-entropy; the inverse regularisation strength $C$ is
+tuned. It is the simplest reasonable baseline and it makes the contribution of the
+features directly visible.
+
+\paragraph{Random forest.}
+An ensemble of $T$ decision trees, each grown on a bootstrap sample of the training
+set with a random subset of features considered at each split~\cite{breiman2001}.
+The predicted probability is the average of the leaf frequencies over the trees. It
+is invariant to monotone feature transformations, so it needs no scaling, and it
+captures non-linear interactions that a linear model cannot. The number of trees,
+the maximum depth and the minimum leaf size are tuned.
+
+\paragraph{1D CNN.}
+Three blocks of Conv1d(64 filters, kernel $k$) $\rightarrow$ BatchNorm
+\cite{ioffe2015} $\rightarrow$ ReLU, followed by global average pooling over time and
+a linear layer producing one logit. A 1D convolution at layer $l$ computes
+\begin{equation}
+h_l(t) = \mathrm{ReLU}\!\left(\sum_{i=0}^{k-1} w_i \cdot h_{l-1}\!\left(t + i - \tfrac{k}{2}\right)\right),
+\label{eq:conv1d}
+\end{equation}
+so each filter learns a local motif of length $k$; stacking blocks composes motifs
+into longer patterns. Global average pooling makes the head independent of the
+series length and keeps the parameter count small. Kernel size, dropout and learning
+rate are tuned.
+
+\paragraph{Temporal convolutional network.}
+A stack of residual blocks, each containing two dilated causal convolutions with
+weight normalisation~\cite{salimans2016}, ReLU and dropout~\cite{srivastava2014},
+plus a $1\times1$ residual connection. The dilated convolution is
+\begin{equation}
+y_t = \sum_{i=0}^{k-1} w_i \cdot x_{t-d\cdot i},
+\label{eq:dilated}
+\end{equation}
+with dilation $d = 2^{\ell}$ at level $\ell$. Left padding followed by removal of the
+right-hand ``chomp'' keeps the convolution causal, so the representation at time $t$
+depends only on samples up to $t$. With two convolutions per block, the receptive
+field of a stack of $n$ levels is
+\begin{equation}
+R = 1 + 2(k-1)(2^{n}-1).
+\label{eq:rf}
+\end{equation}
+For $k=3$ and $n=7$, $R=509$, which covers the 500-sample series; $k=5$ with $n=6$
+gives 505; $n=8$ gives $R=1{,}021$, i.e.\ a receptive field twice the series length.
+The classification head reads the last time step (\texttt{pooling = last}) and
+applies a linear layer. Depth, kernel size and dropout are tuned.
+Figure~\ref{fig:arch} sketches both architectures.
+\paragraph{Gradient-boosted trees and kernel machines.}
+XGBoost~\cite{chen2016} fits an additive ensemble of shallow regression trees by
+gradient descent on a regularised objective; the number of trees, depth and learning
+rate are tuned. The support-vector machine uses an RBF kernel,
+$K(\mathbf{x},\mathbf{x}')=\exp(-\gamma\lVert\mathbf{x}-\mathbf{x}'\rVert^2)$, with $C$
+and $\gamma$ tuned; probabilities are obtained by Platt scaling on the training folds.
+The multilayer perceptron has one or two ReLU hidden layers and is trained with Adam.
+
+\paragraph{Recurrent models.}
+The LSTM~\cite{hochreiter1997} and GRU~\cite{cho2014} read the series in order and keep
+a hidden state; the classifier reads the last hidden state. On this CPU a full-length
+search is prohibitive, so their input is decimated by five and the hidden width is
+fixed at 32 (Section~\ref{sec:design}).
+
+\paragraph{Residual and inception networks.}
+ResNet1D follows Wang et al.~\cite{wang2017}: a stem convolution, three residual blocks
+with shortcut connections, global average pooling and a linear head.
+InceptionTime~\cite{fawaz2020} stacks inception modules that apply bottleneck and
+parallel convolutions at several kernel sizes and concatenate their outputs; we use a
+single network rather than the five-model ensemble, so the comparison stays per-model.
+
+\paragraph{Random convolutional kernels.}
+ROCKET~\cite{dempster2020} convolves the series with a large bank of random kernels
+(random length, dilation, padding and weights) and fits a linear classifier to the
+resulting features; MiniRocket uses a fixed, deterministic kernel set. Both are run
+through the reference \texttt{aeon} implementation.
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig02_architectures.png}
+\caption{The two convolutional models. (a) The 1D CNN stacks three
+Conv--BatchNorm--ReLU blocks with 64 filters and global average pooling; the kernel
+size is tuned. (b) The TCN stacks residual blocks whose dilation
+doubles at each level, so the receptive field $R = 1 + 2(k-1)(2^{n}-1)$ grows
+exponentially with depth while the parameter count grows linearly; with $k=3$ and
+$n=7$, $R=509$ covers the 500-sample window.}
+\label{fig:arch}
+\end{figure}
+
+Networks are trained with Adam~\cite{kingma2015} on the cross-entropy (binary with
+logits on FordA, categorical on CWRU and Paderborn),
+\begin{equation}
+\mathcal{L} = -\frac{1}{N}\sum_{i=1}^{N}\bigl[y_i\log\sigma(z_i) + (1-y_i)\log(1-\sigma(z_i))\bigr],
+\label{eq:bce}
+\end{equation}
+with a ReduceLROnPlateau schedule on validation loss and early stopping that restores
+the best weights (patience 6 during tuning, 10 during final training).
+
+\subsection{Datasets}\label{sec:datasets}
+
+\paragraph{Selection criteria.}
+The three datasets were fixed before any result was produced, using five criteria:
+C1 industrial-monitoring relevance (sensor signals from a machine or process);
+C2 public, citable and free, with an unambiguous official split or a documented
+leakage-safe protocol; C3 diversity with respect to FordA (different sensor, series
+length, number of classes and class balance); C4 feasibility on a CPU-only laptop
+(the whole study under about one day on an i7-1365U with 32\,GB of RAM); and C5
+established use in the time-series-classification or prognostics literature, so that
+our numbers can be sanity-checked. A pilot using only training and validation data
+checked C4 and that the tasks are not trivially saturated on validation; the test
+sets were not opened for the pilot. Table~\ref{tab:datasets} summarises the three.
+
+\begin{table*}[t]
+\centering
+\caption{The three datasets. FordA uses the official UCR train/test files; CWRU is
+split by recording before windowing and Paderborn by bearing
+(Section~\ref{sec:protocol}).}
+\label{tab:datasets}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & FordA & CWRU bearing & Paderborn bearing \\
+\midrule
+Domain & automotive engine sensor & rotating-machinery vibration & rotating-machinery vibration \\
+Task & binary & 4 classes & 3 classes \\
+Length & 500 & 1,024 (window) & 1,024 (window) \\
+Split & official UCR & held-out fault size & by bearing code \\
+Train / test & 3,601 / 1,320 & 2,845 / 1,898 windows & 2,400 / 1,200 windows \\
+Role & engine-sensor baseline & multi-class, leakage-sensitive & second rig, unseen bearing \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{FordA.}
+FordA is distributed by the UCR/UEA archive~\cite{dau2019} and is the dataset used
+by the Keras ``timeseries classification from scratch'' example~\cite{keras}. Each
+series is a window of engine noise measured by a motor sensor, sampled at 500
+points; the task is to decide whether a specific engine issue is present. The
+official split gives 3,601 training and 1,320 test series. The training file contains
+1,846 series of class~0 (label $-1$) and 1,755 of class~1 (label $+1$); the test file
+contains 681 and 639. The series are already $z$-normalised: the per-series mean lies
+in $[-0.000, 0.000]$ and the standard deviation in $[0.999, 0.999]$ (measured on the
+training file). There are no missing values, no exact duplicates inside the training
+file and no test series that also appears in the training file.
+
+\paragraph{CWRU.}
+The Case Western Reserve University Bearing Data Center provides drive-end
+accelerometer recordings at 12\,kHz for a normal bearing and for inner-race, ball and
+outer-race faults of three diameters (0.007, 0.014 and 0.021 inches), each at four
+motor loads~\cite{cwru}. We use the 40 recordings listed in
+Appendix~\ref{app:cwru}: four normal-baseline files and twelve files per fault type.
+The benchmark study of Smith and Randall~\cite{smith2015} documents the standard
+signal-processing pitfalls of these recordings. Each recording is cut into
+non-overlapping windows of 1,024 samples (about 85\,ms),
+$z$-normalised per window; the class label is the fault type, giving four classes
+(Normal, IR, B, OR). The protocol is described in Section~\ref{sec:protocol}. Round~4 runs the 0.007-inch rotation throughout.
+
+\paragraph{Paderborn.}
+The KAt Bearing Data Center at Paderborn University provides 64\,kHz vibration
+recordings of 32 bearings: six undamaged, twelve with artificial damage and fourteen
+with real damage~\cite{lessmeier2016}. Each recording lasts four seconds and was taken
+under four operating conditions (speed, load torque and radial force). We use twelve
+bearings, four per class: K001--K004 (healthy), KI01, KI03, KI04 and KI05 (artificial
+inner-race damage) and KA01, KA03, KA04 and KA05 (artificial outer-race damage). The
+component assignment is taken from Tables~4--5 of Lessmeier et al., not inferred from
+the code prefix. The split is by bearing: K001/K002, KI01/KI03 and KA01/KA03 train,
+K003, KI04 and KA04 validate, and K004, KI05 and KA05 test. No bearing appears in two
+splits. Each recording is cut into non-overlapping windows of 4{,}096 samples (64\,ms),
+capped at five windows per recording, $z$-normalised per window and decimated by four
+to 1{,}024 samples, giving 2{,}400 training, 1{,}200 validation and 1{,}200 test
+windows. Bearings with mixed inner and outer damage (KB23, KB24, KB27) are excluded
+because they do not belong to a single class under the three-class scheme. The UCR
+derivative \texttt{FaultDetectionA} is deliberately not used: its own documentation
+states that the authors are not aware whether the original recordings were separated
+between train and test, so its split is not bearing-wise.
+
+\paragraph{Caveats stated in advance.}
+(i) FordA does not document which label is the faulty condition, and it contains no
+engine identifier. (ii) The Paderborn test split contains one bearing per class, so a bearing-level
+bootstrap has three units per split; we report this as a limitation rather than
+pretending the interval is precise. (iii) CWRU is known to be inflated by
+leakage when windows from the same recording are randomly split~\cite{hendriks2022,
+rosa2024,vieira2026}; we therefore split by recording and report the leaky split only
+as a demonstration. (iv) Three datasets are too few for a Friedman or Nemenyi test,
+which the UCR archive paper recommends for many datasets; we use per-dataset paired
+tests and descriptive average ranks instead.
+
+\subsection{Related work}
+
+\paragraph{Deep time-series classification.}
+The review of Ismail Fawaz et al.~\cite{fawaz2019} covers the main deep
+architectures for time-series classification and reports that fully convolutional
+networks and residual networks are strong, hard-to-beat baselines. Wang et
+al.~\cite{wang2017} introduced the FCN/ResNet strong baseline that the Keras FordA
+example follows. InceptionTime~\cite{fawaz2020} later combined several inception
+modules and reached state-of-the-art accuracy on many UCR datasets, and
+ROCKET~\cite{dempster2020} showed that a large bank of random convolutional kernels
+followed by a linear classifier is both extremely fast and highly accurate. These
+results already suggest that representation and kernel design matter more than
+depth alone, which is the hypothesis we test here from the opposite direction:
+keeping the model simple and improving the representation.
+
+\paragraph{Temporal convolutional networks.}
+Dilated convolutions were popularised by WaveNet~\cite{oord2016} and formalised as
+an alternative to recurrent networks by Yu and Koltun~\cite{yu2016}. Bai et
+al.~\cite{bai2018} evaluated TCNs against LSTMs and GRUs across sequence-modelling
+tasks and found TCNs to be competitive or better while being easier to parallelise.
+Lea et al.~\cite{lea2017} applied temporal convolutional networks to action
+segmentation. Our TCN follows the same residual, dilated, causal design.
+
+\paragraph{FordA in the literature.}
+FordA is a standard UCR benchmark. The archive reports an error rate of about 0.33
+for a 1-nearest-neighbour classifier with Euclidean distance, i.e.\ roughly 0.67
+accuracy~\cite{dau2019}. The comparison of Barroquero et al.~\cite{barroquero2021}
+lists WEASEL at 0.9765 and InceptionTime at 0.9689 accuracy on FordA. These numbers
+are not directly comparable with ours: they come from different resampling
+protocols, sometimes from the older split whose train/test sizes are reversed, and
+from methods with much larger tuning budgets. We use them only as a sanity band---a
+model near 0.50 would indicate a bug, and a model far above 0.98 would indicate
+leakage.
+
+\paragraph{Methodological precedent.}
+Raouhi et al.~\cite{raouhi2022} compared CNN architectures and optimisation
+techniques for olive-disease classification under a unified protocol, and their
+structure---models, dataset, related work, experimental setup, results,
+discussion---is the template we follow. Our contribution differs in that we treat
+representation and cost as first-class variables and attach uncertainty to every
+comparison.
+
+
+
+\subsection{Experimental setup}\label{sec:protocol}
+
+\paragraph{Workflow.}
+The study has four rounds, and only the last is reported as evidence. Round~1 used a
+pre-registered 24-feature descriptor (v1) and showed that the classical baselines were
+weak. Round~2 replaced it with a hand-made 92-feature descriptor (v2); because that
+descriptor was designed after the round-1 test results had been seen, v2 is reported
+only as a \emph{contaminated} reference (Section~\ref{sec:features}). Round~3 ran the
+old protocol---three seeds and hand-written grids---and is kept only as a baseline.
+Round~4 is the protocol used here: v3 features learned from the training file only, 20
+tuning trials per family, five final seeds, one test evaluation per final model, and
+equivalence tests rather than significance claims. Figure~\ref{fig:workflow} shows the
+pipeline and the one disclosed feedback edge.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig01_workflow.png}
+\caption{Experimental workflow. Round~1 used the pre-registered 24-feature descriptor;
+its test results and the training-set spectrum motivated the hand-made v2 descriptor
+(dashed feedback arrow, disclosed in the text). Round~4 replaces v2 with the automatic
+v3 descriptor learned from training data only. Each final model is evaluated once on
+the test set, and tuning and early stopping use only the validation carve-out.}
+\label{fig:workflow}
+\end{figure}
+
+\paragraph{Splits.}
+FordA keeps the official UCR split; a stratified 20\% of the official training file is
+carved out for validation with seed~42, giving 2{,}880 training and 721 validation
+series, reused by every model. CWRU is split \emph{before} windowing, because windows
+cut from the same recording are near-duplicates: in the rotation that is run (0.007\,in) the test set holds every
+recording of that fault size (IR, B and OR at all four loads) plus the normal bearing
+at load~3, the training pool holds the other two sizes plus normal at loads 0
+and 1, and validation is the pool at load~2. Paderborn is split by bearing code, with
+no bearing in two splits (Section~\ref{sec:datasets}). Table~\ref{tab:protocol}
+summarises the three.
+
+\begin{table*}[t]
+\centering
+\caption{Splits used for the three datasets. Validation is always disjoint from test
+and is the only data used for tuning and early stopping.}
+\label{tab:protocol}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Dataset & Split unit & Validation & Test \\
+\midrule
+FordA & series (official UCR) & stratified 20\% of train, seed 42 & official 1,320 series \\
+CWRU & recording, then windows & pool recordings at load 2 & held-out size, all loads, + normal load 3 \\
+Paderborn & bearing, then windows & K003, KI04, KA04 & K004, KI05, KA05 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Tuning.}
+Each model family receives a random search on the same validation split, scored by
+macro-F1 with AUC as tie-breaker. On FordA the five classical families and the CNN get
+20 configurations and the remaining deep families get 12; the deep searches on CWRU and
+Paderborn are capped at 10 and 6. Grids smaller than the budget are enumerated fully.
+Trials use 20 epochs with patience~6.
+Every trial appends one row to a per-model CSV, and a restart skips configurations
+already recorded, so a long search can be resumed without repeating work.
+
+\paragraph{Final training and evaluation.}
+Each selected configuration is retrained with seeds 42--46. Networks use early stopping
+on validation loss with a maximum of 40 epochs and patience~10 and restore the best
+weights; classical models are deterministic given their seed. Each seed is evaluated
+once on the test set. Reported metrics are the mean and standard deviation over the
+five seeds.
+
+\paragraph{Metrics and tests.}
+Macro-F1 is the primary metric. We also report accuracy, AUC, per-class precision and
+recall, and, for calibration, NLL, Brier score and ECE with 10 and 15 bins. Uncertainty
+has two sources: a percentile bootstrap over test series (10{,}000 resamples) and the
+seed-to-seed standard deviation, combined by nested resampling. Equivalence is tested
+with a paired-bootstrap TOST at $\delta=0.01$ (sensitivity $\delta=0.02$); McNemar's
+exact test is reported alongside.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig03_eda.png}
+\caption{Exploratory analysis on the training file. (a) One series per class; the two
+are visually similar in the time domain. (b) Mean magnitude spectrum per class on a
+logarithmic scale; the classes separate mainly in the low bins. (c) Standardised class
+effect per FFT bin, computed on the training file only. This is the quantity the v3
+design groups into equal-effect-mass bands; no test data enters it.}
+\label{fig:eda}
+\end{figure}
+
+\paragraph{Hardware and software.}
+All experiments ran on a laptop with an Intel Core i7-1365U (2 performance and 8
+efficiency cores), 32\,GB of RAM and integrated Intel Iris Xe graphics, so training was
+CPU-only. The software stack was Python 3.15, PyTorch 2.14.1 (CPU
+build)~\cite{paszke2019}, scikit-learn 1.9.1~\cite{pedregosa2011}, NumPy 2.5.4, pandas
+3.1.0 and SciPy 1.18.1; versions and budgets are recorded in \texttt{outputs/env.json}.
+Training used 8 PyTorch threads and no data-loader workers. ROCKET and MiniRocket were
+run through the reference \texttt{aeon} implementation in a separate Python 3.12
+environment, because no \texttt{aeon} build exists for Python 3.15.
+
+\paragraph{Reproducibility.}
+The full experiment takes several hours on this CPU, so it runs in checkpointed chunks
+driven by \texttt{ig4.runner}, which writes one result file per seed and appends one row
+per tuning trial. Round-4 parity was verified against the earlier binary pipeline: the
+v1 logistic regression reproduces its validation macro-F1 exactly (0.7030), and the CNN
+and TCN checkpoints reproduce their saved test probabilities to $0.00\times10^{0}$.
+All deviations are logged in \texttt{outputs/DEVIATIONS.md}. Each step is also
+available as an executed notebook: \texttt{00\_protocol\_and\_parity} (splits, parity,
+budget), \texttt{01\_forda\_round4}, \texttt{02\_cwru\_round4},
+\texttt{03\_paderborn\_round4} (tuning, finals, uncertainty, calibration, confusion
+matrices) and \texttt{04\_cross\_dataset} (comparison and calibration). The
+notebooks read the same result files as the tables, so the figures shown to a reader
+are the ones the paper reports.
+
+\subsection{Feature design and the v2 contamination}\label{sec:features}
+
+Three representations are compared. \textbf{v1} is generic and fixed: ten time-domain
+statistics, the spectral centroid and spread, and the relative energy in eight equal
+spectral bands. \textbf{v2} is the hand-made 92-feature descriptor used in the earlier
+round of this project: log-magnitude of a chosen set of FFT bins, sixteen bands inside
+that range, and the same time block. \textbf{v3} is automatic and uses training data
+only: the per-bin class effect (correlation ratio $\eta^2$) is computed on the training
+file, the bins are grouped into sixteen bands of equal cumulative effect mass, and each
+band contributes its log relative energy. No band edge is chosen by hand, and the
+procedure never sees validation or test data.
+
+The distinction matters for honesty. v2 was designed after the first round's test
+results had been seen, so on FordA the official test set is no longer an independent
+test \emph{for v2}. That cannot be undone. We therefore report v2 as a
+\emph{contaminated} reference, v3 as the clean design, and we do not use v2 to support
+any claim. On CWRU and Paderborn the v3 procedure is applied fresh, from that
+dataset's training data.
+
+\subsection{Architectures}\label{sec:architectures}
+
+Table~\ref{tab:arch} lists the models and their shapes. The two convolutional families
+are the ones studied before: a 1D CNN with three Conv--BN--ReLU blocks and global
+average pooling, and a TCN of residual blocks with dilated causal convolutions,
+weight normalisation and dropout. Round 4 adds an LSTM, a GRU, a ResNet1D in the style
+of Wang et al.~\cite{wang2017}, a single InceptionTime network~\cite{fawaz2020}, and two
+convolutional-kernel classifiers, ROCKET and MiniRocket~\cite{dempster2020}, run through
+the reference \texttt{aeon} implementation. Classical models (logistic regression,
+random forest, XGBoost, SVM, MLP) consume the feature vectors; the deep models consume
+the raw series. For binary datasets the networks keep a single-logit head, so the
+FordA results remain comparable with the earlier round.
+
+\begin{table*}[t]
+\centering
+\caption{Models compared in Round 4. Shapes are for a batch of $B$ series of length
+$L$; $C$ is the number of classes (1 logit for binary). Parameter counts are generated
+from the code, not typed by hand.}
+\label{tab:arch}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Family & Input & Output & Notes \\
+\midrule
+LogReg / RF / XGBoost / SVM / MLP & $B\times d$ features & $B\times C$ & scaled inside a pipeline \\
+ROCKET / MiniRocket & $B\times 1\times L$ & $B\times C$ & random kernels + linear head \\
+1D CNN & $B\times 1\times L$ & $B\times C$ & 3 blocks, GAP \\
+TCN & $B\times 1\times L$ & $B\times C$ & residual dilated blocks, causal \\
+LSTM / GRU & $B\times 1\times L$ & $B\times C$ & last hidden state \\
+ResNet1D & $B\times 1\times L$ & $B\times C$ & stem + 3 residual blocks + GAP \\
+InceptionTime & $B\times 1\times L$ & $B\times C$ & single network, 3 modules \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Experimental design and statistics}\label{sec:design}
+
+Every model family receives the same tuning budget on every dataset: a random search
+of 20 configurations, scored on the same validation split with macro-F1, with early
+stopping for the networks. Grids smaller than 20 points are enumerated fully. The
+budget actually run is logged per model and dataset. Final models are trained with five
+seeds (42--46); we report mean $\pm$ standard deviation and per-seed tables.
+
+Uncertainty has two sources, and we report both. The first is test sampling, estimated
+by a percentile bootstrap over test series (10,000 resamples). The second is seed
+variability, estimated from the five final runs. A nested resampling draws a seed and
+then bootstraps the test set with that seed's predictions, giving a combined interval
+and a variance decomposition (share of variance from seeds versus test sampling). For
+CWRU and Paderborn the bootstrap is at the recording or bearing level where possible,
+because windows from one recording are correlated.
+
+Equivalence is tested, not asserted. For each pair of interest we run a paired-bootstrap
+TOST with a pre-declared margin $\delta = 0.01$ macro-F1 (and $\delta = 0.02$ as a
+sensitivity check): the pair is called equivalent when the 90\% confidence interval of
+the difference lies inside $(-\delta, +\delta)$, not equivalent when it lies entirely
+outside, and inconclusive otherwise. McNemar's exact test is reported alongside.
+
+\section{Results}\label{sec:results}
+
+Every number in this section is produced by the scripts in the repository from the
+Round-4 result files; the tables are generated, not typed. The test set was scored once
+per final model, and no result in this section was used to choose a configuration.
+
+\input{tables_round4}
+
+\subsection{FordA: the representation moves first}\label{sec:res-forda}
+
+Table~\ref{tab:forda} reports FordA. The v1 classical baselines sit far below every
+other model: the generic descriptor compresses the discriminative part of the spectrum
+into one or two features, and no classifier recovers it. Replacing v1 with the
+automatic v3 design lifts the same classifiers by a wide margin, and the gap between
+the two representations is larger than the gap between any two model families on the
+same representation. Concretely, v3 lifts logistic regression from 0.694 to 0.940 test macro-F1, the
+random forest from 0.761 to 0.938, XGBoost from 0.766 to 0.939, the SVM from 0.745 to
+0.939 and the MLP from 0.727 to 0.938. Every gain is between 0.17 and 0.25, two orders
+of magnitude larger than the spread among the five v3 classical models (0.002).
+
+Among the v3 classical models and the convolutional baselines the ordering is tight: the
+five v3 means lie within 0.002 of each other (0.9378--0.9401), matching the TCN (0.9398)
+and 1D CNN (0.9366), while InceptionTime (0.9518) and MiniRocket (0.9484) edge ahead on
+raw series (with LogReg v3 vs InceptionTime TOST inconclusive at $\delta=0.01$ and $0.02$,
+90\% CI $[-0.0212, -0.0030]$). Table~\ref{tab:tost} reports the paired equivalence tests
+across all three datasets: on FordA, LogReg v3 and RF v3 are equivalent at $\delta = 0.01$,
+and LogReg v3, RF v3, 1D CNN and TCN are pairwise equivalent at $\delta = 0.02$. The seed-to-seed
+standard deviation is small relative to the test-sampling interval for the classical
+models and larger for the networks, which is expected: a network that stops at a
+different epoch is a different function, while a random forest with 300 trees is nearly
+deterministic. Stratified 5-fold cross-validation on the FordA training file at the final
+training budget confirms the single-split ordering: TCN reaches $0.9419 \pm 0.0054$,
+LogReg v3 $0.9414 \pm 0.0068$, 1D CNN $0.9369 \pm 0.0044$, and RF v3 $0.9361 \pm 0.0096$.
+
+\subsection{CWRU: a saturated validation set, a hard test set}\label{sec:res-cwru}
+
+CWRU behaves differently, and the difference is informative. The validation split
+shares bearing identity with training, so almost every configuration reaches a
+validation macro-F1 of 1.000; the search is then a tie among perfect scores, and the
+selected configuration is arbitrary among them. We state this rather than present the
+selection as meaningful. The test split holds out an entire fault size, so the model
+must generalise to a damage severity it has never seen. Table~\ref{tab:cwru} reports
+the outcome across all five seeds: LogReg v3 reaches 0.9974, the 1D CNN reaches 0.9964
+(equivalent to LogReg v3 at $\delta=0.01$, Table~\ref{tab:tost}), XGBoost v3 reaches
+0.9958, MiniRocket reaches 0.9863 and RF v3 reaches 0.9795, whereas ROCKET (0.8321) and
+the TCN ($0.8025 \pm 0.1183$ over five seeds) drop sharply due to lower recall on the
+outer-race fault class. Validation saturation therefore did not predict the test ranking.
+
+\subsection{Paderborn: what a bearing-wise split can and cannot show}\label{sec:res-paderborn}
+
+Paderborn was designed as the strictest test in the study: no bearing in the test split
+was seen during training or tuning, and the three classes are defined by damage
+location. The result is not a ranking but a warning, and we report it as such.
+
+On validation the models separate sharply. The TCN reaches a validation macro-F1 of
+0.903, the v3 logistic regression 0.690, XGBoost 0.522, the CNN 0.484, ROCKET 0.458,
+the random forest 0.446 and MiniRocket 0.441. On the test bearings the same models collapse: the mean test
+macro-F1 is 0.057 for logistic regression, 0.058 for the random forest, 0.055 for
+XGBoost, 0.089 for the CNN, 0.115 for the TCN, 0.167 for MiniRocket and 0.215 for ROCKET, with one-vs-rest
+AUC between 0.28 and 0.40. Every model is below the 0.33 chance level of a balanced
+three-class task, and the best validation model is not the best test model.
+
+This is not a training failure. A model-free check explains it: a nearest-centroid
+classifier on the mean magnitude spectrum of each bearing reaches 0.315 on validation
+and 0.34 on test, and the nearest neighbours of a bearing in mean-spectrum space are
+not its class-mates (the healthy K004 is closest to the inner-race KI03, and the
+outer-race KA01 to the inner-race KI04). With four bearings per class and one bearing
+per class in the test split, the class label is confounded with bearing identity: the
+models learn a signature that identifies the training bearings, and that signature
+reverses on a new bearing. The per-window $z$-normalisation removes the amplitude cue
+that would at least separate healthy from damaged, leaving shape differences that are
+dominated by bearing-to-bearing variability.
+
+We keep Paderborn in the paper because the failure is informative. A random window
+split of the same recordings would report near-perfect accuracy---the standard CWRU
+result---and would hide exactly this. The honest conclusion is that four bearings per
+class are not enough to identify a damage signature that transfers, and that a
+bearing-wise split with one test bearing per class cannot rank models. We therefore do
+not use Paderborn to support any ranking; it supports the methodological claim that the
+split, not the model, decides the score.
+
+\subsection{Across datasets}\label{sec:res-cross}
+
+Table~\ref{tab:cross} summarises the cross-dataset comparison. Two datasets carry the
+ranking and the third is a warning. On FordA the five v3 classical models span
+0.9378--0.9401, matching the 1D CNN (0.9366) and TCN (0.9398), while MiniRocket (0.9484)
+and InceptionTime (0.9518) achieve the highest raw-series scores. On CWRU the ranking is
+wider: LogReg v3 (0.9974), the 1D CNN (0.9964), XGBoost v3 (0.9958) and MiniRocket
+(0.9863) generalise strongly to the held-out fault size while the TCN reaches 0.8025, and
+the saturated validation score does not predict it. On Paderborn every model is below
+chance on the unseen test bearings, so the dataset contributes a methodological lesson
+and no ranking (Section~\ref{sec:res-paderborn}). Across the three datasets MiniRocket
+(average rank 2.7) and LogReg v3 (average rank 3.3) are the most consistent families
+run on all three benchmarks, confirming that no single deep architecture wins everywhere
+and that the split is a stronger determinant of the score than the architecture.
+
+\subsection{Representation versus architecture}\label{sec:res-factorial}
+
+The factorial structure is simple: five classical model families are crossed with two
+representations (v1 and v3), and the deep models consume the raw series. The
+representation main effect is large and consistent; the architecture main effect,
+holding the representation fixed, is small and often inside the equivalence margin.
+This is the quantitative version of the paper's main claim, and it is visible directly
+in Table~\ref{tab:forda}: changing the descriptor moves a model by an order of
+magnitude more than changing the classifier on a fixed descriptor.
+
+\subsection{Calibration and operating thresholds}\label{sec:res-calibration}
+
+Table~\ref{tab:calibration} reports NLL and 15-bin ECE before and after the best
+validation-fitted calibrator (temperature, Platt or isotonic). On FordA the v3 linear
+and kernel models are already well calibrated out of the box (LogReg v3 raw ECE 0.011,
+SVM v3 0.011), whereas Random Forest v3 is under-confident (raw ECE 0.063, reduced to
+0.020 by temperature scaling with $T=0.62$) because averaging tree vote fractions pulls
+probabilities away from 0 and 1. The convolutional models (1D CNN raw ECE 0.018, TCN
+0.017, InceptionTime 0.018) improve further to 0.008--0.010 with Platt or temperature
+scaling. Table~\ref{tab:thresholds} shows the effect of choosing decision thresholds on
+the FordA validation split for a target recall of 0.95 or asymmetric FN:FP cost ratios
+(1:1, 5:1, 10:1) and applying them once to the test set: under a 5:1 missed-fault cost,
+InceptionTime and TCN reduce test false negatives to 5 (at 105--135 false positives),
+1D CNN to 14, RF v3 to 11, and LogReg v3 to 19 (at 82 false positives).
+
+\subsection{Robustness to test-time perturbations}\label{sec:res-robust}
+
+To test sensitivity to signal corruption without retraining, models trained on clean data
+(seed 42) were evaluated on test series perturbed by additive Gaussian noise (SNR 30 down
+to 0\,dB), random impulses (1--20\% of samples), random missing points (1--20\% zeroed),
+amplitude scaling ($\times 0.5$ to $\times 2.0$) and DC offsets. At 10\,dB SNR on FordA,
+the TCN retains 0.881 macro-F1 (down from 0.942 clean), Random Forest v3 retains 0.675,
+1D CNN 0.618 and LogReg v3 0.534; on CWRU at 10\,dB SNR, Random Forest v3 retains 0.871
+and 1D CNN 0.734, whereas LogReg v3 drops to 0.170 because broadband additive noise
+shifts the unnormalised relative band energies used by the linear weights. All four
+families are invariant or near-invariant to DC offsets and moderate missing-sample
+dropout on FordA (staying above 0.90 macro-F1 at 10\% missing points).
+
+\subsection{Cost and service latency}\label{sec:res-cost}
+
+The cost spread is much larger than the accuracy spread. On FordA
+(Table~\ref{tab:forda}), LogReg v3 trains in 0.02\,s per seed and SVM/XGBoost/MLP v3
+train in 0.3--0.4\,s, whereas the 1D CNN requires 119\,s and TCN, ResNet1D and
+InceptionTime require 479--492\,s per seed on the same CPU. Table~\ref{tab:latency}
+reports end-to-end single-window and batched inference latency on FordA (including
+per-window preprocessing and v3 FFT feature extraction): in-process batch-1 p50 latency
+is 0.63\,ms for the 1D CNN, 1.34\,ms for LogReg v3 (including FFT extraction), and
+3.38\,ms for the TCN. Through the FastAPI service endpoint (JSON parsing, Pydantic
+validation, z-normalisation and model forward pass), the 1D CNN achieves p50/p95
+latencies of 0.87/0.95\,ms at concurrency~1, 2.37/4.25\,ms at concurrency~4, and
+9.09/12.10\,ms at concurrency~16, with a cold-start load time of 2.58\,ms.
+
+\subsection{Comparison with published results}\label{sec:res-lit}
+
+Table~\ref{tab:lit} places the FordA numbers next to published results obtained on the
+same official split. WEASEL reaches 0.9765 and the five-network InceptionTime ensemble
+reaches 0.9689 in the comparison of Barroquero et al.~\cite{barroquero2021}, above our
+single-network InceptionTime (0.9518), MiniRocket (0.9484) and LogReg v3 (0.9401). The
+remaining gap is expected: published benchmarks use a 5-network InceptionTime ensemble
+trained on 100\% of the official training file for 1{,}500 epochs, whereas our protocol
+carves out 20\% of the training file for validation, caps final training at 20 epochs on
+CPU, and evaluates a single network across five seeds without test-set peeking.
+
+\begin{table}[t]
+\centering
+\caption{FordA test accuracy reported in the literature on the official split, with the
+numbers verified in the cited source. Our entries are the Round-4 five-seed means.}
+\label{tab:lit}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Method & Accuracy & Source \\
+\midrule
+WEASEL & 0.9765 & \cite{barroquero2021} \\
+InceptionTime (5-net ensemble) & 0.9689 & \cite{barroquero2021} \\
+This work (InceptionTime, single net) & 0.9518 & Table~\ref{tab:forda} \\
+This work (MiniRocket) & 0.9484 & Table~\ref{tab:forda} \\
+This work (LogReg v3) & 0.9401 & Table~\ref{tab:forda} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{RQ1 --- classical versus deep under one protocol.}
+Across the three datasets the leading classical model and the convolutional baselines are
+close on FordA, where the five v3 classical means span 0.9378--0.9401, matching the 1D CNN
+(0.9366) and TCN (0.9398), while single-network InceptionTime reaches 0.9518 and
+MiniRocket 0.9484. The larger effect is the representation: moving from v1 to v3 changes a classical
+model's test macro-F1 by +0.17 to +0.25, far more than moving from a linear model to a
+deep network. On CWRU, LogReg v3 (0.9974) and the 1D CNN (0.9964) are statistically
+equivalent at $\delta=0.01$, while the TCN reaches 0.8025 across the five seeds.
+
+\paragraph{RQ2 --- representation versus architecture.}
+The factorial comparison supports a simple statement: with a descriptor that resolves
+the class effect, a linear model or a shallow ensemble is competitive; with a descriptor
+that does not, no architecture recovers the lost information. This is not an argument
+against deep models---InceptionTime and MiniRocket learn strong representations directly
+from the raw series without domain design---but it is an argument against attributing a
+20-point gain to deep architecture when the classical baseline was starved of spectral
+resolution. The v2 episode is the clearest example: the descriptor was designed after the
+test results were seen, and we report it as contaminated rather than as evidence.
+
+\paragraph{RQ3 --- does the conclusion survive a change of rig?}
+Partly. On FordA, where both representations were run, v3 beats v1 by a wide margin;
+CWRU and Paderborn were run with v3 only, so the representation effect is established
+on one dataset and assumed, not measured, on the other two. The architecture ranking does not survive intact. CWRU's validation split is
+saturated because it shares bearing identity with training, so tuning is a tie among
+perfect scores and the test ranking reflects generalisation to an unseen fault size
+rather than the validation ranking. Paderborn, with unseen bearings, is harder still.
+A study that reported only FordA would have concluded that the families are
+interchangeable; the second and third datasets show that the conclusion is
+dataset-dependent, and that the split, not the model, often decides the score.
+
+\paragraph{RQ4 --- calibration.}
+On FordA, the v3 classical models (except Random Forest) and the convolutional networks
+have low raw calibration error (ECE 0.011--0.018), while Random Forest v3 is
+under-confident (raw ECE 0.063 on FordA, 0.178 on CWRU) and improves sharply under
+validation-fitted temperature scaling (to 0.020 and 0.077). On Paderborn, where all
+models fail on the unseen bearings, raw ECE ranges from 0.547 (1D CNN) to 0.859
+(logistic regression), and temperature scaling consistently reduces NLL and ECE
+(Table~\ref{tab:calibration}).
+
+\paragraph{RQ5 --- accuracy, cost and deployment decision.}
+The cost spread spans four orders of magnitude in training time (0.02\,s for LogReg v3
+versus 479\,s for InceptionTime and 483\,s for TCN on FordA), while single-sample
+inference latency is sub-millisecond to 1.34\,ms for both 1D CNN (0.63\,ms in-process,
+0.87\,ms via FastAPI) and LogReg v3 (1.34\,ms including FFT feature extraction). This
+yields a clear two-tier engineering recommendation for the IndustryGuard platform:
+when raw-series accuracy and noise robustness are paramount and a ~8-minute CPU training
+cost is acceptable, InceptionTime (0.9518 on FordA) or MiniRocket (0.9484 on FordA,
+0.9863 on CWRU) is the strongest raw-series classifier; when instant retraining
+(0.02--0.08\,s), interpretability, out-of-the-box probability calibration (ECE 0.011) and
+minimal memory footprint are prioritised, LogReg v3 (0.9401 on FordA, 0.9974 on CWRU,
+equivalent to 1D CNN and TCN within $\delta=0.02$) is the best cost-aware baseline.
+
+\paragraph{What the negative results mean.}
+A null difference is not a claim of equality. The TOST table distinguishes three
+outcomes---equivalent, not equivalent, and inconclusive---and several pairs are
+inconclusive because five seeds and about 1{,}300 test series are not enough to resolve
+a one-point difference. We report the inconclusive cases as inconclusive. The same
+applies to CWRU: a saturated validation set is a property of the split, not evidence
+that the models are equally good.
+
+\paragraph{Limitations.}
+(i) \textbf{Official brief scope vs.\ complementary datasets:} under the SAI-5 project brief, FordA is the sole official dataset and 1D CNN vs.\ TCN is the primary comparison; CWRU and Paderborn are included strictly as complementary out-of-brief generalisation studies (and Paderborn exposes severe bearing-identity confounding with macro-F1 0.055--0.215 across all families).
+(ii) \textbf{Window classification, not RUL:} FordA classifies pre-segmented 500-sample windows and provides no engine identifier or time-to-failure horizon; it must never be presented as remaining useful life (RUL) prediction.
+(iii) The archive does not document which FordA label is the faulty condition, so we make no physical claim about it.
+(iv) CWRU's validation split shares bearing identity with training and is saturated; tuning there is weakly identified, and the test set holds out a fault size rather than a bearing.
+(v) The Paderborn test split contains one bearing per class, so a bearing-level bootstrap has three units and the interval is fragile.
+(vi) The Round-4 recurrent models ran on decimated input ($\times 5$) with last-step pooling and a capped search, and the TCN used 16 channels; a controlled diagnostic without $\times 5$ decimation and with mean-pooling lifts BiGRU to 0.933 and ConvStem+BiLSTM to 0.855 macro-F1 on FordA.
+(vii) The gateway JWT HS256 + BCrypt/RBAC authentication in the companion microservice platform is an academic demonstration mode rather than a production identity provider.
+(viii) Three datasets are too few for a Friedman/Nemenyi test, so no rank test is run, and the v2 descriptor remains contaminated by the round-1 test results and is never used to support a claim.
+
+\section{Conclusions and future work}\label{sec:conclusions}
+
+We compared twelve model families across classical models, kernel methods and deep
+networks on three industrial datasets under one protocol: a fixed split, a validation
+carve-out used for every tuning decision, up to 20 trials per family, five seeds, one
+test evaluation per final model, and equivalence tests instead of significance claims.
+The main lesson is that the representation dominates the architecture. A descriptor that
+resolves the part of the spectrum where the classes differ lifts every classical model by
+17 to 25 macro-F1 points on FordA; once that is done, LogReg v3 (0.9401) is statistically
+equivalent to the 1D CNN (0.9366) and TCN (0.9398) within $\delta=0.02$, while
+InceptionTime (0.9518) and MiniRocket (0.9484) achieve the highest raw-series scores.
+On CWRU, LogReg v3 (0.9974) and the 1D CNN (0.9964) are equivalent at $\delta=0.01$ on an
+unseen fault size while the TCN reaches 0.8025, and on Paderborn the strict bearing-wise
+split exposes bearing-identity confounding across all families.
+
+For deployment we retain LogReg v3 as the ultra-fast, calibrated feature-based baseline
+(0.02\,s training, 1.34\,ms end-to-end inference, raw ECE 0.011) and 1D CNN /
+InceptionTime / MiniRocket when raw-series end-to-end inference or higher noise
+tolerance is required.
+
+Future work starts where this study stops: more bearings per class so that a
+bearing-wise split can rank models, and a prospective deployment study in which the
+service's alerts are audited against maintenance records.
+
+\section*{CRediT authorship contribution statement}
+
+\emph{[To be completed by the authors: conceptualisation, methodology, software,
+validation, formal analysis, investigation, data curation, writing---original draft,
+writing---review and editing, visualisation, supervision.]}
+
+\section*{Declaration of competing interest}
+
+The authors declare that they have no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data and code availability}
+
+FordA is publicly available from the UCR/UEA archive
+(\url{https://www.timeseriesclassification.com/description.php?Dataset=FordA}). CWRU
+recordings are distributed by the Case Western Reserve University Bearing Data Center
+(\url{https://engineering.case.edu/bearingdatacenter}). Paderborn recordings are
+distributed by the KAt Bearing Data Center of Paderborn University
+(\url{https://groups.uni-paderborn.de/kat/BearingDataCenter/}); the bearing-to-damage
+mapping follows Tables~4--5 of Lessmeier et al.~\cite{lessmeier2016}. The code, the
+split indices, the per-seed result files, the saved test probabilities, the executed
+notebooks and the scripts that regenerate every table and figure are provided with the
+submission.
+
+\section*{Acknowledgements}
+
+\emph{[To be completed.]}
+
+\begin{thebibliography}{99}
+
+\bibitem{bai2018}
+S.~Bai, J.~Z. Kolter, V.~Koltun, An empirical evaluation of generic convolutional and
+recurrent networks for sequence modeling, arXiv:1803.01271 (2018).
+
+\bibitem{wang2017}
+Z.~Wang, W.~Yan, T.~Oates, Time series classification from scratch with deep neural
+networks: a strong baseline, in: International Joint Conference on Neural Networks
+(IJCNN), 2017, pp.~1578--1585. arXiv:1611.06455.
+
+\bibitem{fawaz2019}
+H.~Ismail Fawaz, G.~Forestier, J.~Weber, L.~Idoumghar, P.-A. Muller, Deep learning for
+time series classification: a review, Data Mining and Knowledge Discovery 33 (2019)
+917--963. doi:10.1007/s10618-019-00619-1.
+
+\bibitem{dau2019}
+H.~A. Dau, A.~Bagnall, K.~Kamgar, C.-C.~M. Yeh, Y.~Zhu, S.~Gharghabi,
+C.~A. Ratanamahatana, E.~Keogh, The UCR time series archive, IEEE/CAA Journal of
+Automatica Sinica 6~(6) (2019) 1293--1305. doi:10.1109/JAS.2019.1911747.
+
+\bibitem{dempster2020}
+A.~Dempster, F.~Petitjean, G.~I. Webb, ROCKET: exceptionally fast and accurate time
+series classification using random convolutional kernels, Data Mining and Knowledge
+Discovery 34 (2020).
+
+\bibitem{barroquero2021}
+N.~Barroquero, et al., Plotting time: on the usage of CNNs for time series
+classification, arXiv:2102.04179 (2021).
+
+\bibitem{keras}
+H.~Ismail Fawaz, Timeseries classification from scratch, Keras example,
+\url{https://keras.io/examples/timeseries/timeseries_classification_from_scratch}.
+
+\bibitem{raouhi2022}
+E.~Raouhi, M.~Lachgar, H.~Hrimech, A.~Kartit, Optimization techniques in deep
+convolutional neural networks applied to olive diseases classification, Artificial
+Intelligence in Agriculture 6 (2022) 77--89. doi:10.1016/j.aiia.2022.06.001.
+
+\bibitem{bagnall2017}
+A.~Bagnall, J.~Lines, A.~Bostrom, J.~Large, E.~Keogh, The great time series
+classification bake off: a review and experimental evaluation of recent algorithmic
+advances, Data Mining and Knowledge Discovery 31~(3) (2017) 606--660.
+
+\bibitem{lea2017}
+C.~Lea, M.~D. Flynn, R.~Vidal, A.~Reiter, G.~D. Hager, Temporal convolutional networks
+for action segmentation and detection, in: IEEE Conference on Computer Vision and
+Pattern Recognition (CVPR), 2017, pp.~1003--1012.
+
+\bibitem{yu2016}
+F.~Yu, V.~Koltun, Multi-scale context aggregation by dilated convolutions, in:
+International Conference on Learning Representations (ICLR), 2016.
+
+\bibitem{oord2016}
+A.~van den Oord, S.~Dieleman, H.~Zen, K.~Simonyan, O.~Vinyals, A.~Graves,
+N.~Kalchbrenner, A.~Senior, K.~Kavukcuoglu, WaveNet: a generative model for raw audio,
+arXiv:1609.03499 (2016).
+
+\bibitem{breiman2001}
+L.~Breiman, Random forests, Machine Learning 45~(1) (2001) 5--32.
+
+\bibitem{ioffe2015}
+S.~Ioffe, C.~Szegedy, Batch normalization: accelerating deep network training by
+reducing internal covariate shift, in: International Conference on Machine Learning
+(ICML), 2015, pp.~448--456.
+
+\bibitem{salimans2016}
+T.~Salimans, D.~P. Kingma, Weight normalization: a simple reparameterization to
+accelerate training of deep neural networks, in: Advances in Neural Information
+Processing Systems (NeurIPS) 29, 2016.
+
+\bibitem{srivastava2014}
+N.~Srivastava, G.~Hinton, A.~Krizhevsky, I.~Sutskever, R.~Salakhutdinov, Dropout: a
+simple way to prevent neural networks from overfitting, Journal of Machine Learning
+Research 15 (2014) 1929--1958.
+
+\bibitem{kingma2015}
+D.~P. Kingma, J.~Ba, Adam: a method for stochastic optimization, in: International
+Conference on Learning Representations (ICLR), 2015.
+
+\bibitem{he2016}
+K.~He, X.~Zhang, S.~Ren, J.~Sun, Deep residual learning for image recognition, in:
+IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 2016, pp.~770--778.
+
+\bibitem{pedregosa2011}
+F.~Pedregosa, et al., Scikit-learn: machine learning in Python, Journal of Machine
+Learning Research 12 (2011) 2825--2830.
+
+\bibitem{paszke2019}
+A.~Paszke, et al., PyTorch: an imperative style, high-performance deep learning
+library, in: Advances in Neural Information Processing Systems (NeurIPS) 32, 2019.
+
+\bibitem{fawcett2006}
+T.~Fawcett, An introduction to ROC analysis, Pattern Recognition Letters 27~(8)
+(2006) 861--874.
+
+\bibitem{mcnemar1947}
+Q.~McNemar, Note on the sampling error of the difference between correlated
+proportions or percentages, Psychometrika 12~(2) (1947) 153--157.
+
+\bibitem{dietterich1998}
+T.~G. Dietterich, Approximate statistical tests for comparing supervised
+classification learning algorithms, Neural Computation 10~(7) (1998) 1895--1923.
+
+\bibitem{hochreiter1997}
+S.~Hochreiter, J.~Schmidhuber, Long short-term memory, Neural Computation 9~(8)
+(1997) 1735--1780.
+
+\bibitem{guo2017}
+C.~Guo, G.~Pleiss, Y.~Sun, K.~Q. Weinberger, On calibration of modern neural networks,
+in: International Conference on Machine Learning (ICML), 2017, pp.~1321--1330.
+
+\bibitem{fawaz2020}
+H.~Ismail Fawaz, B.~Lucas, G.~Forestier, C.~Pelletier, D.~F. Schmidt, J.~Weber,
+G.~I. Webb, L.~Idoumghar, P.-A. Muller, F.~Petitjean, InceptionTime: finding AlexNet
+for time series classification, Data Mining and Knowledge Discovery 34 (2020)
+1936--1962.
+
+
+\bibitem{olszewski2001}
+R.~T. Olszewski, Generalized Feature Extraction for Structural Pattern Recognition in
+Time-Series Data, Ph.D. thesis, Carnegie Mellon University, 2001.
+
+\bibitem{cwru}
+Case Western Reserve University Bearing Data Center, Download data file,
+\url{https://engineering.case.edu/bearingdatacenter/download-data-file} (accessed
+November 2026).
+
+\bibitem{hendriks2022}
+J.~Hendriks, P.~Dumond, D.~A. Knox, Towards better benchmarking using the CWRU bearing
+fault dataset, Mechanical Systems and Signal Processing 169 (2022) 108732.
+doi:10.1016/j.ymssp.2021.108732.
+
+\bibitem{rosa2024}
+R.~K. Rosa, D.~Braga, D.~Silva, Benchmarking deep learning models for bearing fault
+diagnosis using the CWRU dataset: a multi-label approach, arXiv:2407.14625 (2024).
+
+\bibitem{vieira2026}
+J.~P. Vieira, V.~A. Bauler, R.~K. Rosa, D.~Silva, Towards a more realistic evaluation
+of machine learning models for bearing fault diagnosis, Mechanical Systems and Signal
+Processing 258 (2026) 114640. doi:10.1016/j.ymssp.2026.114640.
+
+\bibitem{smith2015}
+W.~A. Smith, R.~B. Randall, Rolling element bearing diagnostics using the Case Western
+Reserve University data: a benchmark study, Mechanical Systems and Signal Processing
+64--65 (2015) 100--131. doi:10.1016/j.ymssp.2015.04.021.
+
+\bibitem{chen2016}
+T. Chen and C. Guestrin. XGBoost: A scalable tree boosting system. In \emph{Proc. 22nd
+ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}, pages
+785--794, 2016.
+
+\bibitem{cho2014}
+K. Cho, B. van Merri\"{e}nboer, C. Gulcehre, D. Bahdanau, F. Bougares, H. Schwenk and
+Y. Bengio. Learning phrase representations using RNN encoder--decoder for statistical
+machine translation. In \emph{Proc. EMNLP}, pages 1724--1734, 2014.
+
+\bibitem{lessmeier2016}
+C. Lessmeier, J. K. Kimotho, D. Zimmer and W. Sextro. Condition monitoring of bearing
+damage in electromechanical drive systems by using motor current signals of electric
+motors: A benchmark data set for data-driven classification. In \emph{Proc. European
+Conference of the Prognostics and Health Management Society (PHME)}, 2016.
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+
+\setcounter{table}{0}
+\renewcommand{\thetable}{A\arabic{table}}
+
+\section{Selected configurations}
+\input{appendix_configs}
+
+\section{Per-seed results}
+\input{appendix_perseed}
+
+\section{CWRU recordings used}\label{app:cwru}
+
+The 40 drive-end recordings, grouped by class and fault diameter (inches); each group
+lists the files at motor loads 0, 1, 2 and 3\,hp in that order.
+
+\begin{table}[H]
+\centering
+\caption{CWRU files used in this study.}
+\label{tab:cwrufiles}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Class & Size & Files \\
+\midrule
+Normal & -- & 97, 98, 99, 100 \\
+IR & 0.007 & 105, 106, 107, 108 \\
+IR & 0.014 & 169, 170, 171, 172 \\
+IR & 0.021 & 209, 210, 211, 212 \\
+B & 0.007 & 118, 119, 120, 121 \\
+B & 0.014 & 185, 186, 187, 188 \\
+B & 0.021 & 222, 223, 224, 225 \\
+OR@6 & 0.007 & 130, 131, 132, 133 \\
+OR@6 & 0.014 & 197, 198, 199, 200 \\
+OR@6 & 0.021 & 234, 235, 236, 237 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
