@@ -1,0 +1,67 @@
+# Secrets & environnement (NE JAMAIS commiter .env)
+.env
+*.env
+!.env.example
+kaggle.json
+*.pem
+*.key
+
+# Environnements Python & caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.cache/
+
+# Builds Java / Maven (seules les sources sont versionnées)
+target/
+**/target/
+*.jar
+*.war
+*.class
+
+# Node / Frontend
+node_modules/
+
+# Données brutes & sorties volumineuses (seul data/README.md est versionné)
+data/*
+!data/README.md
+datasets/
+outputs/
+*.tsv
+*.csv.gz
+*.zip
+*.tar
+*.tar.gz
+*.mat
+*.npy
+*.npz
+
+# Checkpoints lourds (seuls les artefacts légers de production ml/models/*.joblib et *_scripted.pt sont autorisés)
+*.pth
+*.ckpt
+*.onnx
+ml/models/cnn.pt
+*.whl
+
+# Fichiers LaTeX temporaires
+*.aux
+*.toc
+*.out
+*.bbl
+*.blg
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+01_Article/paper.log
+01_Article/paper.pdf
+
+# Journaux volumineux / OS / IDE
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

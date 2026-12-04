@@ -1,0 +1,25 @@
+# Audit des Livrables — SAI-5 IndustryGuard Smart (Pré-GPU `pre-gpu-v0`)
+
+> **État scientifique :** Les résultats ML actuels proviennent de l'exécution **CPU** (`CUDA=False`, 5 seeds Round-4 + ablations/robustesse CPU). Les résultats finaux **GPU (RTX 3060)** seront mis à jour dans un commit ultérieur.
+
+---
+
+## 1. Tableau d'audit complet (Phase A → Phase B)
+
+| Catégorie / Exigence | Fichier(s) livrable(s) | Statut initial (Phase A) | Action menée (Phase B) | Statut final |
+|---|---|---|---|---|
+| **§2.1 `01_Article/`** : PDF compilé + sources LaTeX + figures, 0 réf. cassée, auteurs/affiliations | `01_Article/IndustryGuard_Article.pdf` (17 p.), `paper.tex`, `tables_round4.tex`, `appendix_*.tex`, `figs/*.png` | **CONFORME** *(CRediT/Acknowledgements à compléter par l'équipe)* | Vérifié (`pdflatex_article.log`, 0 réf. cassée) ; fichiers temporaires `.aux/.log/.out` exclus par `.gitignore` | **CONFORME** *(CRediT à compléter)* |
+| **§2.1 `02_Conception/`** : rapport PDF + sources + diagrammes sources & PNG | `02_Conception/rapport_conception.md/.pdf`, `diagrams/*.drawio/.puml/.bpmn/.png` | **PARTIEL** *(manquaient diagrammes par microservice + exports PNG des PUML/BPMN + catalogues dédiés)* | Création des diagrammes par microservice (`.puml` + `.png`), `fiches_microservices.md`, `catalogue_api_rest.md`, `catalogue_evenements.md` | **CONFORME** |
+| **§2.1 `03_Realisation/`** : rapports PDF + sources, code, README, résultats, captures | `03_Realisation/rapport_etape1.md/.pdf`, `rapport_realisation.md/.pdf`, `captures/circuitbreaker_states.json` | **PARTIEL** *(manquait `LIEN_GITHUB.md`)* | Création de `03_Realisation/LIEN_GITHUB.md` | **CONFORME** *(captures UI visuelles à enrichir après GPU)* |
+| **§2.2 Sprint 1 (T1.1–T1.14)** : architecture globale, fiches services, matrice communications, techno/BD, justification REST sans broker | `02_Conception/diagrams/architecture_globale.drawio/.png`, `02_Conception/rapport_conception.md`, `02_Conception/fiches_microservices.md`, `docs/DECISIONS.md` | **PARTIEL** *(fiches détaillées + matrice dans le rapport mais pas de document dédié par service)* | Ajout de `02_Conception/fiches_microservices.md` avec fiches des 4 services + matrice complète des communications | **CONFORME** |
+| **§2.3 Sprint 2 (T2.1–T2.15) — par microservice** : cas d'utilisation, classes/composants, séquences, archi interne, modèle de données, catalogue REST, catalogue événements | `02_Conception/diagrams/services/{api-gateway,sensor-service,monitoring-service,ai-inference-service}_*.puml` + `*.png`, `02_Conception/catalogue_api_rest.md`, `02_Conception/catalogue_evenements.md` | **MANQUANT** *(uniquement diagrammes globaux présents)* | Générés **strictement à partir du code réel** (entités JPA, contrôleurs, DTO, filtres Gateway, Pydantic FastAPI) + rendus PNG vérifiés | **CONFORME** |
+| **§2.3 Sprint 2 — Global** : BPMN 2.0 avec interventions microservices, cas d'utilisation global, matrice cohérence T2.15 | `02_Conception/diagrams/processus_bpmn.bpmn` + `processus_bpmn.png`, `use_cases.puml` + `use_cases.png`, `rapport_conception.md` (§T2.15) | **PARTIEL** *(exports PNG manquants pour BPMN & PlantUML)* | Génération des exports PNG lisibles pour tous les diagrammes globaux et par service | **CONFORME** |
+| **§2.4 Étape 1 (ML)** : notebook exécutable, tableau comparatif, graphiques, rapport 3–4 pages, ≥4 algos (baseline, classique, CNN 1D, TCN), FordA sans fuite | `ml/notebooks/01_comparaison.ipynb`, `01_comparaison_executed.ipynb`, `results/tableau_comparatif.csv`, `results/ablations_cnn_tcn.csv`, `results/robustness_forda_extended.csv`, `results/latency.csv`, `03_Realisation/rapport_etape1.md/.pdf` | **CONFORME (CPU)** | Étiqueté clairement *« PRÉLIMINAIRE (CPU) — À METTRE À JOUR APRÈS L'EXÉCUTION GPU »* dans `README.md` et cet audit | **CONFORME (CPU)** *(À mettre à jour après GPU)* |
+| **§2.5 Cohérence & Hygiène Git** : `data/README.md`, 0 secret, 0 chemin personnel `C:\Users\...`, tailles < 25 Mo/fichier | `data/README.md`, `.gitignore`, `results/tests/secret_scan.log`, `results/tests/git_push_audit.log` | **PARTIEL** *(manquait `data/README.md`, quelques chemins absolus locaux dans la doc, `target/*.jar` 143 Mo)* | Création `data/README.md`, nettoyage chemins personnels, `.gitignore` strict, scan secrets | **CONFORME** |
+
+---
+
+## 2. Écarts de cohérence détectés et résolus
+1. **Ports Docker hôtes :** `docker-compose.yml` mappe `api-gateway` sur `${GATEWAY_PORT:-8088}:8080` et `frontend` sur `${FRONTEND_PORT:-3008}:80` (ports 8080/3000 occupés sur le poste de test) ; documenté de façon cohérente dans `README.md`, `frontend/index.html` et `catalogue_api_rest.md`.
+2. **Modèles servis dans Docker vs local :** l'image Docker `ai-inference-service` embarque les dépendances PyPI légères (`LogReg[v3]` actif) ; `cnn1d` et `tcn` (TorchScript `.pt`, `< 400 Ko` chacun) sont versionnés dans `ml/models/` et testés localement avec PyTorch.
+3. **À mettre à jour après l'exécution GPU :** `results/final_table_gpu_full.csv`, latences CUDA dans `results/latency.csv`, et captures d'écran visuelles du dashboard dans `03_Realisation/captures/`.

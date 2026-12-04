@@ -1,0 +1,115 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ig-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ig_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ig_user}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ai-inference-service:
+    build:
+      context: .
+      dockerfile: services/ai-inference-service/Dockerfile
+    container_name: ig-ai-inference
+    environment:
+      MODELS_DIR: /models
+    volumes:
+      - ./ml/models:/models:ro
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  sensor-service:
+    build:
+      context: ./services/sensor-service
+      dockerfile: Dockerfile
+    container_name: ig-sensor-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/sensor_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-ig_user}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD in .env}
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+
+  monitoring-service:
+    build:
+      context: ./services/monitoring-service
+      dockerfile: Dockerfile
+    container_name: ig-monitoring-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/monitoring_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-ig_user}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD in .env}
+      AI_SERVICE_URL: http://ai-inference-service:8000
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-2000}
+      ALERT_THRESHOLD: ${ALERT_THRESHOLD:-0.5}
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ai-inference-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8082/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+
+  api-gateway:
+    build:
+      context: ./services/api-gateway
+      dockerfile: Dockerfile
+    container_name: ig-api-gateway
+    environment:
+      SENSOR_SERVICE_URL: http://sensor-service:8081
+      MONITORING_SERVICE_URL: http://monitoring-service:8082
+      AI_SERVICE_URL: http://ai-inference-service:8000
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET (>=32 chars) in .env}
+      DEMO_USER: ${DEMO_USER:-operator}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Define DEMO_PASSWORD in .env}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Define ADMIN_PASSWORD in .env}
+    ports:
+      - "${GATEWAY_PORT:-8088}:8080"
+    depends_on:
+      sensor-service:
+        condition: service_healthy
+      monitoring-service:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ig-frontend
+    ports:
+      - "${FRONTEND_PORT:-3008}:80"
+    depends_on:
+      - api-gateway
+
+volumes:
+  pg_data:
