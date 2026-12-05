@@ -4,7 +4,7 @@
 **Prérequis :** Python 3.11+, Java 21+, Maven 3.9+, Docker Desktop (Compose v2+).
 
 ```bash
-# 1. Cloner le dépôt et copier la configuration d'environnement (ne jamais commiter .env)
+# 1. Cloner le dépôt et copier la configuration d'environnement 
 git clone https://github.com/Amine20030/IndustryGuard-Smart.git
 cd IndustryGuard-Smart
 cp .env.example .env
