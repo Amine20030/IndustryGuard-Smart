@@ -8,7 +8,7 @@
 git clone https://github.com/Amine20030/IndustryGuard-Smart.git
 cd IndustryGuard-Smart
 cp .env.example .env
-# Éditer .env : définir JWT_SECRET (>= 32 caractères), DEMO_PASSWORD, ADMIN_PASSWORD, POSTGRES_PASSWORD
+
 
 # 2. (Optionnel, pour réentraîner / tester le ML) Télécharger le dataset officiel FordA
 python scripts/download_data.py
