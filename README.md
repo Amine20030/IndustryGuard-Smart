@@ -1,11 +1,4 @@
-# IndustryGuard Smart — SAI-5 (EMSI Marrakech, SmartAI)
-
-> **État :** Livrables Sprint 1/2, article scientifique, rapports et résultats **PRÉLIMINAIRES (exécution CPU)**. Les résultats finaux **GPU (RTX 3060)** seront ajoutés dans un commit ultérieur.
-
-> **Surveillance industrielle par séries temporelles (dataset officiel FordA — CNN 1D vs TCN)** : benchmark rigoureux sans fuite de 12 familles de modèles (5 seeds 42–46) + architecture microservices prête pour Docker (Spring Boot 3.4, FastAPI, Resilience4j, JWT HS256 + BCrypt/RBAC, PostgreSQL).
-
----
-
+# IndustryGuard Smart 
 ## 1. Prérequis & Démarrage rapide
 
 **Prérequis :** Python 3.11+, Java 21+, Maven 3.9+, Docker Desktop (Compose v2+).
